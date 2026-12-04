@@ -36,7 +36,7 @@ const url = new URL('/', Astro.site).href;
   catalog={services.map((s) => ({ slug: s.id, name: s.data.h1 }))}
   schema={[faqNode(url, faqs)]}
 >
-  <HomeHero serviceCount={services.length} />
+  <HomeHero />
 
   <Profiles />
 
