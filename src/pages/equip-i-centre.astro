@@ -1,0 +1,173 @@
+---
+/**
+ * EQUIP I CENTRE · Confiança i SEO local.
+ * Cada professional = node Person enllaçat al negoci (autoria dels articles).
+ * Ubicació i accés = senyals locals coherents amb el NAP de site.ts.
+ */
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/blocks/PageHero.astro';
+import FeatureGrid from '@/components/blocks/FeatureGrid.astro';
+import TeamGrid from '@/components/blocks/TeamGrid.astro';
+import CoordinationHub from '@/components/blocks/CoordinationHub.astro';
+import Facilities from '@/components/blocks/Facilities.astro';
+import EquipmentList from '@/components/blocks/EquipmentList.astro';
+import LocationBlock from '@/components/blocks/LocationBlock.astro';
+import CtaFinal from '@/components/blocks/CtaFinal.astro';
+import SectionHeader from '@/components/ui/SectionHeader.astro';
+import Button from '@/components/ui/Button.astro';
+import { personNode, abs } from '@/lib/schema';
+import { getImage } from 'astro:assets';
+import { SITE } from '@/config/site';
+import heroImg from '@/assets/images/facility-hall.jpg';
+
+const site = Astro.site!;
+const team = (await getCollection('team')).sort((a, b) => a.data.order - b.data.order);
+const people = await Promise.all(
+  team.map(async (t) => {
+    const img = await getImage({ src: t.data.image, width: 600, format: 'jpg', layout: 'none' });
+    return personNode(site, {
+      slug: t.id,
+      name: t.data.name,
+      role: t.data.role,
+      credentials: t.data.credentials,
+      specialties: t.data.specialties,
+      image: abs(site, img.src),
+    });
+  }),
+);
+
+const crumbs = [
+  { name: 'Inici', path: '/' },
+  { name: 'Equip i centre', path: '/equip-i-centre/' },
+];
+
+const VALUES = [
+  { icon: 'chart', kicker: 'Rigor', title: 'Mesurem abans d’opinar', text: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit sed do eiusmod.' },
+  { icon: 'heart', kicker: 'Proximitat', title: 'Coneixem cada esportista', text: 'Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.' },
+  { icon: 'shield', kicker: 'Honestedat', title: 'Diem què pots esperar', text: 'Duis aute irure dolor in reprehenderit in voluptate velit esse.' },
+  { icon: 'sparkle', kicker: 'Excel·lència', title: 'Ens formem contínuament', text: 'Excepteur sint occaecat cupidatat non proident, sunt in culpa qui.' },
+] as const;
+---
+
+<BaseLayout
+  title="Equip i centre de rendiment esportiu"
+  description={`Coneix l'equip d'ELEVA, especialistes en preparació física, fisioteràpia, readaptació i ciències de l'esport, i el nostre centre a ${SITE.address.locality}.`}
+  crumbs={crumbs}
+  pageType="AboutPage"
+  image={heroImg}
+  imageAlt="Sala de força del centre ELEVA"
+  schema={people}
+>
+  <PageHero
+    crumbs={crumbs}
+    eyebrow="Equip i centre"
+    title="Les persones i l'espai <em>darrere del teu rendiment.</em>"
+    lead="Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."
+    image={heroImg}
+    imageAlt="Sala de força del centre ELEVA amb racks i plataformes"
+  />
+
+  <!-- Presentació, origen i projecte -->
+  <section class="section" aria-labelledby="origen-title">
+    <div class="container story">
+      <SectionHeader eyebrow="El projecte" title="Per què vam crear <em>ELEVA.</em>" id="origen-title" />
+      <div class="story__text prose">
+        <p>
+          Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore
+          magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo
+          consequat.
+        </p>
+        <p>
+          Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur
+          sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
+        </p>
+        <dl class="story__facts num">
+          <div><dt>Any de fundació</dt><dd>{SITE.foundingDate}</dd></div>
+          <div><dt>Especialistes</dt><dd>{team.length}</dd></div>
+          <div><dt>Superfície</dt><dd>400 m²</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- Filosofia i valors -->
+  <section class="section-tight" aria-labelledby="valors-title">
+    <div class="container">
+      <SectionHeader eyebrow="Filosofia i valors" title="El que ens <em>defineix.</em>" id="valors-title" />
+      <FeatureGrid items={[...VALUES]} columns={4} />
+    </div>
+  </section>
+
+  <!-- Equip professional -->
+  <section class="section" aria-labelledby="equip-title" id="equip">
+    <div class="container">
+      <SectionHeader
+        eyebrow="Equip professional"
+        title="Especialistes, <em>no generalistes.</em>"
+        lead="Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."
+        id="equip-title"
+      />
+      <TeamGrid variant="grid" />
+    </div>
+  </section>
+
+  <!-- Col·laboració -->
+  <section class="section" aria-labelledby="collab-title">
+    <div class="container story">
+      <SectionHeader
+        eyebrow="Col·laboració"
+        title="Treballem junts, <em>sobre les mateixes dades.</em>"
+        lead="Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam."
+        id="collab-title"
+      >
+        <Button href="/metodologia/#coordinacio" variant="ghost" icon="arrowRight">Com ens coordinem</Button>
+      </SectionHeader>
+      <CoordinationHub />
+    </div>
+  </section>
+
+  <!-- Espais -->
+  <section class="section" aria-labelledby="espais-title" id="espais">
+    <div class="container">
+      <SectionHeader
+        eyebrow="Instal·lacions"
+        title="Cada espai, <em>una funció.</em>"
+        lead="Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."
+        id="espais-title"
+      />
+      <Facilities />
+    </div>
+  </section>
+
+  <!-- Equipament destacat -->
+  <section class="section-tight" aria-labelledby="equipament-title">
+    <div class="container">
+      <SectionHeader eyebrow="Equipament" title="Tecnologia de <em>laboratori.</em>" id="equipament-title">
+        <Button href="/metodologia/#tecnologia" variant="ghost" icon="arrowRight">Què mesurem amb cada equip</Button>
+      </SectionHeader>
+      <EquipmentList />
+    </div>
+  </section>
+
+  <!-- Ubicació -->
+  <section class="section" aria-labelledby="ubicacio-title" id="ubicacio">
+    <div class="container">
+      <SectionHeader eyebrow="Ubicació" title={`Ens trobaràs a <em>${SITE.address.locality}.</em>`} id="ubicacio-title" />
+      <LocationBlock headingLevel="h3" />
+    </div>
+  </section>
+
+  <CtaFinal />
+</BaseLayout>
+
+<style>
+  .story { display: grid; grid-template-columns: 1fr 1.2fr; gap: clamp(2rem, 1rem + 4vw, 6rem); align-items: center; }
+  .story__facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+  .story__facts div { display: flex; flex-direction: column-reverse; }
+  .story__facts dt { font-size: 0.8125rem; color: var(--fg-2); }
+  .story__facts dd { font-size: 2rem; font-weight: 650; letter-spacing: -0.04em; color: var(--fg); }
+  @media (max-width: 60rem) {
+    .story { grid-template-columns: 1fr; }
+  }
+</style>

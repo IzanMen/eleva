@@ -1,0 +1,43 @@
+---
+/**
+ * Capçalera de secció. El nivell del títol és configurable perquè la jerarquia
+ * d'encapçalaments de cada pàgina sigui sempre correcta (un sol H1, H2 per
+ * secció, H3 per a elements) independentment d'on es reutilitzi el bloc.
+ */
+interface Props {
+  eyebrow?: string;
+  title: string;
+  lead?: string;
+  level?: 'h1' | 'h2' | 'h3';
+  align?: 'start' | 'center';
+  id?: string;
+  class?: string;
+}
+const { eyebrow, title, lead, level = 'h2', align = 'start', id, class: className } = Astro.props;
+const Heading = level;
+---
+
+<header class:list={['sh', `sh--${align}`, className]}>
+  {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+  <Heading class="h2" id={id} set:html={title} />
+  {lead && <p class="lead">{lead}</p>}
+  <slot />
+</header>
+
+<style>
+  .sh {
+    display: grid;
+    gap: var(--space-4);
+    justify-items: start;
+    max-width: 52rem;
+    margin-bottom: clamp(2.5rem, 2rem + 2vw, 4.5rem);
+  }
+  .sh--center {
+    text-align: center;
+    justify-items: center;
+    margin-inline: auto;
+  }
+  .sh .lead { max-width: 40rem; }
+  /* Segona part del titular en gris: ritme tipogràfic propi d'ELEVA. */
+  .sh :global(.h2 em) { font-style: normal; color: var(--fg-3); }
+</style>

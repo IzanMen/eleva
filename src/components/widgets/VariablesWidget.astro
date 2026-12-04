@@ -1,0 +1,42 @@
+---
+/** Les variables que es mesuren a la valoració, agrupades per capacitat. */
+import Widget from './Widget.astro';
+import { VARIABLES, VARIABLE_COUNT } from '@/data/performance';
+
+interface Props {
+  surface?: 'solid' | 'glass';
+  level?: 'h3' | 'h4' | 'p';
+  class?: string;
+}
+const { surface = 'solid', level = 'h3', class: className } = Astro.props;
+---
+
+<Widget title="Què mesurem a la valoració" icon="target" meta={`${VARIABLE_COUNT} variables`} {surface} {level} illustrative={false} class={className}>
+  <dl class="vars">
+    {
+      VARIABLES.map((g) => (
+        <div class="vars__group">
+          <dt>{g.group}</dt>
+          {g.items.map((it) => <dd>{it}</dd>)}
+        </div>
+      ))
+    }
+  </dl>
+</Widget>
+
+<style>
+  .vars { display: grid; gap: 0.9rem; }
+  .vars__group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; }
+  dt { width: 6.5rem; flex: none; font-size: 0.75rem; font-weight: 600; color: var(--fg-3); }
+  dd {
+    padding: 0.3rem 0.65rem;
+    border-radius: var(--r-pill);
+    background: var(--accent-soft);
+    border: 1px solid var(--line);
+    font-size: 0.8125rem;
+    font-weight: 500;
+  }
+  @media (max-width: 30rem) {
+    dt { width: 100%; }
+  }
+</style>

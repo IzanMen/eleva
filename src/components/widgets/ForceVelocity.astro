@@ -1,0 +1,67 @@
+---
+/**
+ * Perfil força–velocitat (encoder lineal). Punts mesurats + recta de
+ * regressió + extrapolació fins a la velocitat mínima (1RM estimat).
+ */
+import Widget from './Widget.astro';
+import { FV, fvProfile } from '@/data/performance';
+import { linePath, scale } from '@/lib/chart';
+import { num } from '@/lib/format';
+
+interface Props {
+  surface?: 'solid' | 'glass';
+  level?: 'h3' | 'h4' | 'p';
+  class?: string;
+}
+const { surface = 'solid', level = 'h3', class: className } = Astro.props;
+
+const W = 360;
+const H = 220;
+const P = { l: 34, r: 12, t: 26, b: 28 };
+const x = scale(0, 180, P.l, W - P.r);
+const y = scale(0, 1.6, H - P.b, P.t);
+const v = (l: number) => fvProfile.intercept + fvProfile.slope * l;
+
+const fit = linePath([[x(20), y(v(20))], [x(150), y(v(150))]]);
+const extra = linePath([[x(0), y(v(0))], [x(20), y(v(20))]]) + linePath([[x(150), y(v(150))], [x(fvProfile.oneRm), y(FV.mvt)]]);
+const mvtLine = linePath([[x(0), y(FV.mvt)], [x(180), y(FV.mvt)]]);
+const xTicks = [0, 40, 80, 120, 160];
+const yTicks = [0, 0.4, 0.8, 1.2, 1.6];
+---
+
+<Widget title={`Perfil força–velocitat · ${FV.exercise}`} icon="gauge" meta="Encoder" {surface} {level} class={className}>
+  <svg class="chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Perfil força–velocitat en ${FV.exercise.toLowerCase()}. 1RM estimat de ${num(fvProfile.oneRm)} kg i velocitat teòrica màxima de ${num(fvProfile.v0, 2)} m/s.`}>
+    {yTicks.map((t) => <><path class="grid" d={linePath([[P.l, y(t)], [W - P.r, y(t)]])} /><text class="tick" x={P.l - 6} y={y(t) + 3} text-anchor="end">{num(t, 1)}</text></>)}
+    {xTicks.map((t) => <text class="tick" x={x(t)} y={H - 10} text-anchor="middle">{t}</text>)}
+    <text class="axis" x={W - P.r} y={H - 10} text-anchor="end">kg</text>
+    <text class="axis" x={P.l - 6} y={P.t - 16} text-anchor="end">m/s</text>
+    <path class="mvt" d={mvtLine}></path>
+    <text class="tick" x={P.l + 4} y={y(FV.mvt) - 5}>VMP mínima {num(FV.mvt, 2)} m/s</text>
+    <path class="extra" d={extra}></path>
+    <path class="fit draw" d={fit} pathLength="1"></path>
+    {FV.points.map((p) => <circle class="pt" cx={x(p.load)} cy={y(p.v)} r="4.5" />)}
+    <circle class="rm" cx={x(fvProfile.oneRm)} cy={y(FV.mvt)} r="6"></circle>
+    <text class="rm-label" x={x(fvProfile.oneRm) - 4} y={y(FV.mvt) + 18} text-anchor="middle">1RM</text>
+  </svg>
+
+  <dl class="metrics num">
+    <div><dt>1RM estimat</dt><dd>{num(fvProfile.oneRm)}<small> kg</small></dd></div>
+    <div><dt>V₀</dt><dd>{num(fvProfile.v0, 2)}<small> m/s</small></dd></div>
+    <div><dt>Pmàx</dt><dd>{num(fvProfile.pmax)}<small> W</small></dd></div>
+  </dl>
+  <span slot="footer" class="num">R² = {num(fvProfile.r2, 3)} · {FV.points.length} càrregues</span>
+</Widget>
+
+<style>
+  .chart { width: 100%; height: auto; overflow: visible; }
+  .grid { stroke: var(--data-grid); }
+  .tick, .axis { font-size: 9.5px; fill: var(--fg-3); font-variant-numeric: tabular-nums; }
+  .axis { font-weight: 600; }
+  .mvt { stroke: var(--data-2); stroke-dasharray: 3 4; }
+  .fit { fill: none; stroke: var(--data-1); stroke-width: 2.25; stroke-linecap: round; }
+  .extra { fill: none; stroke: var(--data-2); stroke-width: 1.5; stroke-dasharray: 2 4; }
+  .pt { fill: var(--bg-elevated); stroke: var(--data-1); stroke-width: 2; }
+  .rm { fill: var(--data-1); stroke: var(--bg-elevated); stroke-width: 3; }
+  .rm-label { font-size: 10px; font-weight: 700; fill: var(--fg); }
+
+</style>

@@ -1,0 +1,51 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Media from '@/components/ui/Media.astro';
+import { formatDate } from '@/lib/format';
+
+interface Props {
+  guide: CollectionEntry<'guides'>;
+  headingLevel?: 'h2' | 'h3';
+}
+const { guide, headingLevel = 'h3' } = Astro.props;
+const H = headingLevel;
+const d = guide.data;
+---
+
+<article class="gc">
+  <a href={`/guies/${guide.id}/`} class="gc__link">
+    <div class="gc__media">
+      <Media src={d.image} alt={d.imageAlt} sizes="(min-width: 960px) 400px, 100vw" widths={[480, 800]} />
+    </div>
+    <div class="gc__body">
+      <p class="gc__meta">
+        <span class="gc__cat">{d.category}</span>
+        <time datetime={(d.updated ?? d.published).toISOString()}>{formatDate(d.updated ?? d.published)}</time>
+      </p>
+      <H class="gc__title">{d.title}</H>
+      <p class="gc__desc">{d.description}</p>
+    </div>
+  </a>
+</article>
+
+<style>
+  .gc { height: 100%; }
+  .gc__link {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    corner-shape: squircle;
+    overflow: hidden;
+    transition: transform var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out);
+  }
+  .gc__link:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+  .gc__media { aspect-ratio: 16 / 10; overflow: hidden; }
+  .gc__body { display: grid; gap: 0.6rem; padding: 1.25rem 1.4rem 1.5rem; }
+  .gc__meta { display: flex; gap: 0.75rem; align-items: center; font-size: 0.75rem; color: var(--fg-3); }
+  .gc__cat { padding: 0.15rem 0.55rem; border-radius: var(--r-pill); background: var(--fg); color: var(--bg-elevated); font-weight: 600; }
+  .gc__title { font-size: 1.1875rem; line-height: 1.25; letter-spacing: -0.025em; }
+  .gc__desc { font-size: 0.9375rem; color: var(--fg-2); line-height: 1.5; }
+</style>

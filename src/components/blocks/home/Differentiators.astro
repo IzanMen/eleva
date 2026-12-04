@@ -1,0 +1,133 @@
+---
+/**
+ * ELEVA vs l'alternativa convencional, en format de taula real (<table>):
+ * semàntica correcta, llegible per lectors de pantalla i extraïble per Google.
+ */
+import SectionHeader from '@/components/ui/SectionHeader.astro';
+import Icon from '@/components/ui/Icon.astro';
+import Logo from '@/components/ui/Logo.astro';
+
+const ROWS = [
+  { label: 'Valoració inicial amb dades objectives', eleva: true, other: false },
+  { label: 'Pla construït cap a la data de la teva competició', eleva: true, other: false },
+  { label: 'Preparador, fisio i readaptador al mateix espai', eleva: true, other: false },
+  { label: 'Reavaluació cada 4–6 setmanes', eleva: true, other: false },
+  { label: 'Càrrega ajustada a la teva recuperació diària', eleva: true, other: false },
+  { label: 'Sala d’entrenament equipada', eleva: true, other: true },
+];
+const total = ROWS.length;
+const score = { eleva: ROWS.filter((r) => r.eleva).length, other: ROWS.filter((r) => r.other).length };
+---
+
+<section class="section diff" aria-labelledby="diff-title">
+  <div class="container diff__grid">
+    <SectionHeader
+      eyebrow="Per què ELEVA"
+      title="No és un gimnàs. <em>És el teu equip de rendiment.</em>"
+      lead="Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."
+      id="diff-title"
+    />
+    <div class="diff__card reveal">
+      <table>
+        <caption class="sr-only">Comparativa entre ELEVA i un gimnàs convencional</caption>
+        <thead>
+          <tr>
+            <th scope="col" class="head-label">
+              Què inclou
+              <span class="num">{total} criteris</span>
+            </th>
+            <th scope="col" class="col-eleva">
+              <span class="head">
+                <Logo variant="mark" />
+                ELEVA
+              </span>
+            </th>
+            <th scope="col">
+              <span class="head">
+                <span class="head__ghost" aria-hidden="true"></span>
+                Gimnàs<br />convencional
+              </span>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            ROWS.map((r) => (
+              <tr>
+                <th scope="row">{r.label}</th>
+                <td class="col-eleva">
+                  <span class:list={['mark', { 'mark--yes': r.eleva }]}>
+                    <Icon name={r.eleva ? 'check' : 'close'} size={14} strokeWidth={2.5} label={r.eleva ? 'Sí' : 'No'} />
+                  </span>
+                </td>
+                <td>
+                  <span class:list={['mark', { 'mark--yes mark--soft': r.other }]}>
+                    <Icon name={r.other ? 'check' : 'close'} size={14} strokeWidth={2.5} label={r.other ? 'Sí' : 'No'} />
+                  </span>
+                </td>
+              </tr>
+            ))
+          }
+        </tbody>
+        <tfoot>
+          <tr>
+            <th scope="row">Resultat</th>
+            <td class="col-eleva"><span class="score num">{score.eleva}<small>/{total}</small></span></td>
+            <td><span class="score score--muted num">{score.other}<small>/{total}</small></span></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+</section>
+
+<style>
+  .diff__grid { display: grid; grid-template-columns: 1fr 1.25fr; gap: clamp(2rem, 1rem + 4vw, 6rem); align-items: center; }
+  .diff__card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    corner-shape: squircle;
+    padding: 0.5rem 1.25rem;
+    box-shadow: var(--shadow-sm);
+  }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 1rem 0.5rem; text-align: left; }
+  thead th { font-size: 0.75rem; font-weight: 600; color: var(--fg-3); padding-block: 1.25rem 1rem; vertical-align: bottom; line-height: 1.25; }
+  thead .col-eleva { color: var(--fg); letter-spacing: 0.12em; }
+  .head { display: grid; justify-items: center; gap: 0.5rem; }
+  .head :global(.logo__mark), .head__ghost { width: 1.75rem; height: 1.75rem; }
+  .head__ghost { border-radius: 0.5rem; border: 1.5px dashed var(--line-strong); }
+  thead .head-label { font-size: 1rem; font-weight: 600; color: var(--fg); letter-spacing: -0.015em; }
+  thead .head-label .num { display: block; margin-top: 0.2rem; font-size: 0.8125rem; font-weight: 500; color: var(--fg-3); letter-spacing: 0; }
+  thead tr, tbody tr + tr, tfoot tr { border-top: 1px solid var(--line); }
+  thead tr { border-top: 0; border-bottom: 1px solid var(--line); }
+  tfoot tr { border-top-color: var(--line-strong); }
+  tfoot th { font-size: 0.8125rem; font-weight: 600; color: var(--fg-3); }
+  tfoot td, tfoot th { padding-block: 1.1rem 1.25rem; }
+  .score { font-size: 1.375rem; font-weight: 650; letter-spacing: -0.03em; }
+  .score small { font-size: 0.8125rem; font-weight: 500; color: var(--fg-3); margin-left: 0.1rem; }
+  .score--muted { color: var(--fg-3); }
+  tbody th { font-size: 0.9375rem; font-weight: 500; line-height: 1.35; }
+  td, thead th:not(:first-child) { width: 6.5rem; text-align: center; }
+  .col-eleva { background: var(--accent-soft); }
+  thead .col-eleva { border-radius: var(--r-sm) var(--r-sm) 0 0; }
+  tfoot .col-eleva { border-radius: 0 0 var(--r-sm) var(--r-sm); }
+  .mark {
+    display: inline-grid;
+    place-items: center;
+    width: 1.65rem;
+    height: 1.65rem;
+    border-radius: 50%;
+    color: var(--fg-3);
+    background: transparent;
+    border: 1.5px solid var(--line-strong);
+  }
+  .mark--yes { background: var(--fg); border-color: var(--fg); color: var(--bg-elevated); }
+  .mark--soft { background: var(--gray-400); border-color: var(--gray-400); }
+  @media (max-width: 60rem) {
+    .diff__grid { grid-template-columns: 1fr; }
+    td, thead th:not(:first-child) { width: 4.75rem; }
+    thead th { font-size: 0.6875rem; }
+  }
+</style>

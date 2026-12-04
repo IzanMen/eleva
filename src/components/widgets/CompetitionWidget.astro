@@ -1,0 +1,67 @@
+---
+/**
+ * Compte enrere a la competició + estat del macrocicle.
+ * És el que veu l'esportista quan obre la seva fitxa: on és i quant falta.
+ */
+import Widget from './Widget.astro';
+import { ATHLETE, MACROCYCLE, currentPhase } from '@/data/performance';
+
+interface Props {
+  surface?: 'solid' | 'glass';
+  class?: string;
+  level?: 'h3' | 'h4' | 'p';
+}
+const { surface = 'glass', class: className, level = 'p' } = Astro.props;
+const phaseOf = (w: number) => MACROCYCLE.phases.findIndex((p) => w >= p.from && w <= p.to);
+---
+
+<Widget title="Propera competició" icon="flag" meta={ATHLETE.code} {surface} {level} class={className}>
+  <div class="cw">
+    <p class="cw__count num"><span>{ATHLETE.daysToCompetition}</span> dies</p>
+    <p class="cw__event">{ATHLETE.goal}<br /><span>{ATHLETE.event}</span></p>
+    <ol class="cw__weeks" role="list" aria-label={`Setmana ${ATHLETE.week} de ${ATHLETE.totalWeeks}`}>
+      {
+        Array.from({ length: ATHLETE.totalWeeks }, (_, i) => {
+          const w = i + 1;
+          return (
+            <li
+              class:list={[
+                'cw__wk',
+                `cw__wk--p${phaseOf(w)}`,
+                { 'is-done': w < ATHLETE.week, 'is-now': w === ATHLETE.week },
+              ]}
+            />
+          );
+        })
+      }
+    </ol>
+    <p class="cw__phase num">
+      <strong>{currentPhase.name}</strong>
+      <span>S{ATHLETE.week} / {ATHLETE.totalWeeks}</span>
+    </p>
+  </div>
+</Widget>
+
+<style>
+  .cw { display: grid; gap: 0.75rem; }
+  .cw__count { font-size: 0.9375rem; font-weight: 500; color: var(--fg-2); line-height: 1; }
+  .cw__count span {
+    font-size: 3.25rem;
+    font-weight: 650;
+    letter-spacing: -0.05em;
+    color: var(--fg);
+    margin-right: 0.1em;
+  }
+  .cw__event { font-size: 0.875rem; font-weight: 550; line-height: 1.35; }
+  .cw__event span { color: var(--fg-2); font-weight: 400; }
+  .cw__weeks { display: grid; grid-template-columns: repeat(16, 1fr); gap: 3px; padding: 0; list-style: none; }
+  .cw__wk { height: 1.5rem; border-radius: 3px; background: var(--data-3); opacity: 0.45; }
+  .cw__wk--p1 { height: 1.75rem; }
+  .cw__wk--p2 { height: 2rem; }
+  .cw__wk--p3 { height: 2.25rem; }
+  .cw__weeks { align-items: end; }
+  .cw__wk.is-done { background: var(--data-1); opacity: 1; }
+  .cw__wk.is-now { background: var(--data-1); opacity: 1; box-shadow: 0 0 0 2px var(--bg-elevated), 0 0 0 3.5px var(--data-1); }
+  .cw__phase { display: flex; justify-content: space-between; font-size: 0.8125rem; color: var(--fg-2); }
+  .cw__phase strong { color: var(--fg); font-weight: 600; }
+</style>

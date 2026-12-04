@@ -1,0 +1,64 @@
+---
+/**
+ * GUIES · Hub de contingut informatiu (clúster temàtic).
+ * Objectiu SEO: posicionar ELEVA a les cerques informatives del seu àmbit
+ * (CMJ, VBT, periodització, readaptació…) i convertir aquesta autoritat en
+ * visites als serveis mitjançant enllaçat intern.
+ */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/blocks/PageHero.astro';
+import GuideCard from '@/components/blocks/GuideCard.astro';
+import CtaFinal from '@/components/blocks/CtaFinal.astro';
+import { getGuides } from '@/lib/content';
+import { itemListNode, abs } from '@/lib/schema';
+
+const guides = await getGuides();
+const site = Astro.site!;
+const crumbs = [
+  { name: 'Inici', path: '/' },
+  { name: 'Guies', path: '/guies/' },
+];
+const categories = [...new Set(guides.map((g) => g.data.category))];
+---
+
+<BaseLayout
+  title="Guies de rendiment esportiu"
+  description="Guies pràctiques escrites pel nostre equip: valoració, entrenament basat en la velocitat, planificació de competicions, prevenció i readaptació de lesions."
+  crumbs={crumbs}
+  pageType="CollectionPage"
+  schema={[itemListNode(abs(site, '/guies/'), guides.map((g) => ({ name: g.data.title, url: abs(site, `/guies/${g.id}/`) })))]}
+>
+  <PageHero
+    crumbs={crumbs}
+    eyebrow="Guies"
+    title="Entrena millor <em>entenent el perquè.</em>"
+    lead="Guies escrites pels especialistes d'ELEVA. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor."
+  />
+
+  <section class="section-tight" aria-label="Llistat de guies">
+    <div class="container">
+      <ul class="cats" role="list" aria-label="Categories">
+        {categories.map((c) => <li>{c}</li>)}
+      </ul>
+      <ul class="grid" role="list">
+        {
+          guides.map((g) => (
+            <li class="reveal">
+              <GuideCard guide={g} headingLevel="h2" />
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <CtaFinal />
+</BaseLayout>
+
+<style>
+  .cats { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 2rem; }
+  .cats li { padding: 0.4rem 0.9rem; border-radius: var(--r-pill); background: var(--surface); border: 1px solid var(--line); font-size: 0.875rem; font-weight: 500; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+  @media (max-width: 60rem) { .grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 36rem) { .grid { grid-template-columns: 1fr; } }
+</style>

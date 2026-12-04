@@ -1,0 +1,66 @@
+---
+/**
+ * Resultats i testimonis. Els testimonis de la v1 són marcadors de posició:
+ * NO s'han de publicar com a reals ni marcar amb schema Review fins que siguin
+ * opinions verificades d'esportistes (requisit legal i de Google).
+ */
+import SectionHeader from '@/components/ui/SectionHeader.astro';
+import ProgressBoard from '@/components/widgets/ProgressBoard.astro';
+import AsymmetryBar from '@/components/widgets/AsymmetryBar.astro';
+
+const TESTIMONIALS = [
+  { quote: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.', who: 'Esportista 01', sport: 'Atletisme · 400 m' },
+  { quote: 'Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat duis aute.', who: 'Esportista 02', sport: 'Triatló' },
+  { quote: 'Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur excepteur sint.', who: 'Esportista 03', sport: 'Futbol · readaptació LCA' },
+];
+---
+
+<section class="section results" aria-labelledby="results-title">
+  <div class="container">
+    <SectionHeader
+      eyebrow="Resultats"
+      title="Progrés que <em>es pot mesurar.</em>"
+      lead="Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."
+      id="results-title"
+    />
+    <div class="results__grid">
+      <ProgressBoard class="reveal" />
+      <div class="results__side">
+        <AsymmetryBar class="reveal" />
+        <ul class="quotes" role="list">
+          {
+            TESTIMONIALS.map((t) => (
+              <li class="quote reveal">
+                <blockquote>
+                  <p>“{t.quote}”</p>
+                </blockquote>
+                <p class="quote__who">
+                  <strong>{t.who}</strong> · {t.sport}
+                </p>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .results__grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 1rem; align-items: start; }
+  .results__side { display: grid; gap: 1rem; }
+  .quotes { display: grid; gap: 1rem; }
+  .quote {
+    padding: 1.5rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    corner-shape: squircle;
+  }
+  blockquote p { font-size: 1.0625rem; line-height: 1.5; letter-spacing: -0.015em; }
+  .quote__who { margin-top: 1rem; font-size: 0.8125rem; color: var(--fg-2); }
+  .quote__who strong { color: var(--fg); font-weight: 600; }
+  @media (max-width: 60rem) {
+    .results__grid { grid-template-columns: 1fr; }
+  }
+</style>

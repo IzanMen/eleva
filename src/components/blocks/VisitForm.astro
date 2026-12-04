@@ -1,0 +1,95 @@
+---
+/**
+ * Sol·licitud de primera visita.
+ * - Funciona sense JavaScript (validació nativa HTML).
+ * - Si encara no hi ha endpoint configurat, obre el correu amb les dades.
+ * - Un microscript opcional preselecciona el servei des de ?servei=slug.
+ * - Camp trampa (honeypot) contra spam, sense captchas que frenin l'usuari.
+ */
+import Button from '@/components/ui/Button.astro';
+import { SITE } from '@/config/site';
+import { getServices } from '@/lib/content';
+
+const services = await getServices();
+const action = SITE.forms.visitEndpoint || `mailto:${SITE.contact.email}?subject=Sol·licitud de primera visita`;
+const NEEDS = ['Millorar el meu rendiment', 'Recuperar-me d’una lesió', 'Fer una valoració', 'Encara no ho sé'];
+---
+
+<form class="form vf" id="formulari" method="post" action={action} enctype={SITE.forms.visitEndpoint ? undefined : 'text/plain'}>
+  <fieldset class="chips">
+    <legend>Què necessites?</legend>
+    {
+      NEEDS.map((n, i) => (
+        <label class="chip">
+          <input type="radio" name="necessitat" value={n} checked={i === 0} />
+          <span>{n}</span>
+        </label>
+      ))
+    }
+  </fieldset>
+
+  <div class="field">
+    <label class="field__label" for="vf-servei">Servei</label>
+    <select class="input" id="vf-servei" name="servei">
+      <option value="">Encara no ho sé, aconselleu-me</option>
+      {services.map((s) => <option value={s.id}>{s.data.name}</option>)}
+    </select>
+  </div>
+
+  <div class="form__row">
+    <div class="field">
+      <label class="field__label" for="vf-nom">Nom i cognoms</label>
+      <input class="input" id="vf-nom" name="nom" type="text" autocomplete="name" required />
+    </div>
+    <div class="field">
+      <label class="field__label" for="vf-esport">Esport</label>
+      <input class="input" id="vf-esport" name="esport" type="text" placeholder="P. ex. atletisme, futbol, triatló" />
+    </div>
+  </div>
+
+  <div class="form__row">
+    <div class="field">
+      <label class="field__label" for="vf-tel">Telèfon</label>
+      <input class="input" id="vf-tel" name="telefon" type="tel" autocomplete="tel" inputmode="tel" required />
+    </div>
+    <div class="field">
+      <label class="field__label" for="vf-email">Correu electrònic</label>
+      <input class="input" id="vf-email" name="email" type="email" autocomplete="email" required />
+    </div>
+  </div>
+
+  <div class="field">
+    <label class="field__label" for="vf-data">Data de la propera competició <span class="field__hint">(opcional)</span></label>
+    <input class="input" id="vf-data" name="competicio" type="date" />
+    <p class="field__hint">Ens ajuda a planificar quantes setmanes tenim fins al teu dia D.</p>
+  </div>
+
+  <div class="field">
+    <label class="field__label" for="vf-msg">Explica'ns el teu objectiu <span class="field__hint">(opcional)</span></label>
+    <textarea class="input" id="vf-msg" name="missatge" rows="4"></textarea>
+  </div>
+
+  <div class="hp" aria-hidden="true">
+    <label for="vf-web">No omplis aquest camp</label>
+    <input id="vf-web" name="web" type="text" tabindex="-1" autocomplete="off" />
+  </div>
+
+  <label class="check">
+    <input type="checkbox" name="privacitat" required />
+    <span>He llegit i accepto la <a href="/privacitat/">política de privacitat</a>.</span>
+  </label>
+
+  <Button type="submit" size="lg" icon="arrowRight">Envia la sol·licitud</Button>
+</form>
+
+<script is:inline>
+  (function () {
+    var s = new URLSearchParams(location.search).get('servei');
+    var el = document.getElementById('vf-servei');
+    if (s && el && el.querySelector('option[value="' + CSS.escape(s) + '"]')) el.value = s;
+  })();
+</script>
+
+<style>
+  .vf :global(button[type='submit']) { justify-self: start; }
+</style>

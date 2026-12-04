@@ -1,0 +1,100 @@
+---
+/**
+ * INICI · Estructura (segons document d'arquitectura):
+ *  1 Proposta de valor  2 Perfils  3 Serveis  4 Diferencials  5 Metodologia
+ *  6 Tecnologia  7 Equip  8 Resultats  9 Com començar  10 Instal·lacions
+ *  11 FAQ  12 Reserva
+ */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import HomeHero from '@/components/blocks/home/HomeHero.astro';
+import Profiles from '@/components/blocks/home/Profiles.astro';
+import ServicesBento from '@/components/blocks/ServicesBento.astro';
+import Differentiators from '@/components/blocks/home/Differentiators.astro';
+import MethodOverview from '@/components/blocks/MethodOverview.astro';
+import TechShowcase from '@/components/blocks/TechShowcase.astro';
+import TeamGrid from '@/components/blocks/TeamGrid.astro';
+import Results from '@/components/blocks/home/Results.astro';
+import StartSteps from '@/components/blocks/StartSteps.astro';
+import Facilities from '@/components/blocks/Facilities.astro';
+import Faq from '@/components/blocks/Faq.astro';
+import CtaFinal from '@/components/blocks/CtaFinal.astro';
+import SectionHeader from '@/components/ui/SectionHeader.astro';
+import Button from '@/components/ui/Button.astro';
+import { getFaqs, getServices } from '@/lib/content';
+import { faqNode } from '@/lib/schema';
+import { SITE } from '@/config/site';
+
+const services = await getServices();
+const faqs = await getFaqs({ featured: true });
+const url = new URL('/', Astro.site).href;
+---
+
+<BaseLayout
+  title={`${SITE.name} · Centre de rendiment esportiu a ${SITE.address.locality}`}
+  rawTitle
+  description="Centre de rendiment esportiu a Barcelona. Valoració amb dades, preparació física, fisioteràpia i readaptació per arribar a la teva competició al màxim."
+  catalog={services.map((s) => ({ slug: s.id, name: s.data.h1 }))}
+  schema={[faqNode(url, faqs)]}
+>
+  <HomeHero serviceCount={services.length} />
+
+  <Profiles />
+
+  <section class="section" aria-labelledby="services-title">
+    <div class="container">
+      <SectionHeader
+        eyebrow="Serveis"
+        title="Tot el que necessites per rendir. <em>En un sol lloc.</em>"
+        lead="Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."
+        id="services-title"
+      >
+        <Button href="/serveis/" variant="ghost" icon="arrowRight">Tots els serveis</Button>
+      </SectionHeader>
+      <ServicesBento services={services} />
+    </div>
+  </section>
+
+  <Differentiators />
+
+  <MethodOverview />
+
+  <TechShowcase />
+
+  <section class="section" aria-labelledby="team-title">
+    <div class="container">
+      <SectionHeader
+        eyebrow="Equip"
+        title="Especialistes que <em>treballen junts.</em>"
+        lead="Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."
+        id="team-title"
+      >
+        <Button href="/equip-i-centre/" variant="ghost" icon="arrowRight">Coneix l'equip</Button>
+      </SectionHeader>
+    </div>
+    <TeamGrid />
+  </section>
+
+  <Results />
+
+  <StartSteps />
+
+  <section class="section" aria-labelledby="facilities-title">
+    <div class="container">
+      <SectionHeader
+        eyebrow="Instal·lacions"
+        title="Un espai dissenyat <em>per al rendiment.</em>"
+        lead="Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."
+        id="facilities-title"
+      >
+        <Button href="/equip-i-centre/#espais" variant="ghost" icon="arrowRight">Visita el centre</Button>
+      </SectionHeader>
+      <Facilities />
+    </div>
+  </section>
+
+  <Faq faqs={faqs} group="faq-inici">
+    <Button href="/contacte/" variant="ghost" icon="arrowRight">Tens una altra pregunta?</Button>
+  </Faq>
+
+  <CtaFinal />
+</BaseLayout>

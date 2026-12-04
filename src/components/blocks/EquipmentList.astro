@@ -1,0 +1,53 @@
+---
+/** Equipament del centre: què és, precisió i què mesura. */
+import Icon from '@/components/ui/Icon.astro';
+import type { IconName } from '@/components/ui/icons';
+import { EQUIPMENT } from '@/data/performance';
+
+interface Props {
+  headingLevel?: 'h3' | 'h4';
+  class?: string;
+}
+const { headingLevel = 'h3', class: className } = Astro.props;
+const H = headingLevel;
+---
+
+<ul class:list={['equip', className]} role="list">
+  {
+    EQUIPMENT.map((e) => (
+      <li class="equip__item">
+        <span class="equip__icon">
+          <Icon name={e.icon as IconName} size={18} />
+        </span>
+        <H class="equip__name">{e.name}</H>
+        <p class="equip__spec num">{e.spec}</p>
+        <p class="equip__measures">{e.measures}</p>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .equip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    corner-shape: squircle;
+    overflow: hidden;
+  }
+  .equip__item { display: grid; gap: 0.3rem; align-content: start; padding: 1.5rem; background: var(--bg-elevated); }
+  :global(.theme-dark) .equip__item { background: var(--bg); }
+  .equip__icon { color: var(--fg-2); margin-bottom: 0.75rem; }
+  .equip__name { font-size: 1.0625rem; letter-spacing: -0.02em; }
+  .equip__spec { font-size: 0.8125rem; color: var(--fg); opacity: 0.8; }
+  .equip__measures { font-size: 0.875rem; color: var(--fg-2); }
+  @media (max-width: 64rem) {
+    .equip { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 36rem) {
+    .equip { grid-template-columns: 1fr; }
+  }
+</style>

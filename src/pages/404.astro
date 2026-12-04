@@ -1,0 +1,26 @@
+---
+/** 404 amb sortides útils (no un carreró sense sortida): retenció i rastreig. */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Button from '@/components/ui/Button.astro';
+import { PRIMARY_NAV, CTA_NAV } from '@/config/nav';
+---
+
+<BaseLayout title="Pàgina no trobada" description="La pàgina que busques no existeix o s'ha mogut. Torna a l'inici o consulta els serveis de rendiment esportiu d'ELEVA." noindex>
+  <section class="nf container-narrow">
+    <p class="nf__code num" aria-hidden="true">404</p>
+    <h1 class="h2">Aquesta pàgina <em>no existeix.</em></h1>
+    <p class="lead">Potser s'ha mogut o l'adreça no és correcta. Aquests enllaços et poden ajudar:</p>
+    <ul role="list" class="nf__links">
+      {PRIMARY_NAV.map((i) => <li><a href={i.href}>{i.label}</a></li>)}
+    </ul>
+    <Button href={CTA_NAV.href} size="lg" icon="arrowRight">Reserva la primera visita</Button>
+  </section>
+</BaseLayout>
+
+<style>
+  .nf { display: grid; gap: 1.5rem; justify-items: start; padding-block: calc(var(--header-h) + 5rem) var(--section-y); }
+  .nf__code { font-size: clamp(6rem, 4rem + 10vw, 12rem); font-weight: 700; letter-spacing: -0.06em; line-height: 0.85; color: var(--gray-200); }
+  .nf h1 em { font-style: normal; color: var(--fg-3); }
+  .nf__links { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .nf__links a { display: block; padding: 0.5rem 1rem; border-radius: var(--r-pill); background: var(--surface); border: 1px solid var(--line); font-weight: 500; }
+</style>

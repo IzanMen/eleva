@@ -1,0 +1,195 @@
+---
+/**
+ * Hero de l'inici. La imatge LCP es carrega amb prioritat; els widgets de
+ * vidre que la sobrevolen són HTML+CSS (no imatges): nítids, indexables i lleugers.
+ */
+import Button from '@/components/ui/Button.astro';
+import Icon from '@/components/ui/Icon.astro';
+import Media from '@/components/ui/Media.astro';
+import CompetitionWidget from '@/components/widgets/CompetitionWidget.astro';
+import ElevationProfile from '@/components/widgets/ElevationProfile.astro';
+import { CTA_NAV } from '@/config/nav';
+import { SITE } from '@/config/site';
+import { PROGRESS, VARIABLE_COUNT } from '@/data/performance';
+import { num, signed } from '@/lib/format';
+import heroImg from '@/assets/images/hero-sprint.jpg';
+
+interface Props {
+  serviceCount: number;
+}
+const { serviceCount } = Astro.props;
+const jump = PROGRESS[0];
+const jumpGain = ((jump.after - jump.before) / jump.before) * 100;
+---
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="container hero__grid">
+    <div class="hero__text">
+      <p class="hero__badge">
+        <span class="hero__dot" aria-hidden="true"></span>
+        {SITE.tagline} · {SITE.address.locality}
+      </p>
+      <h1 id="hero-title" class="display hero__title">Eleva el teu <em>rendiment esportiu.</em></h1>
+      <p class="lead hero__lead">
+        Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et
+        dolore magna aliqua, ut enim ad minim veniam.
+      </p>
+      <div class="hero__actions">
+        <Button href={CTA_NAV.href} size="lg" icon="arrowRight">Reserva la primera valoració</Button>
+        <Button href="/metodologia/" size="lg" variant="glass">Com treballem</Button>
+      </div>
+      <dl class="hero__proof num">
+        <div><dt>Variables mesurades</dt><dd>{VARIABLE_COUNT}</dd></div>
+        <div><dt>Especialitats</dt><dd>{serviceCount}</dd></div>
+        <div><dt>Objectiu</dt><dd>1</dd></div>
+      </dl>
+    </div>
+
+    <div class="hero__stage">
+      <div class="hero__photo">
+        <Media
+          src={heroImg}
+          alt="Esportista als blocs de sortida d'una pista d'atletisme, preparat per competir"
+          priority
+          sizes="(min-width: 1280px) 600px, (min-width: 960px) 46vw, calc(100vw - 2rem)"
+          widths={[480, 640, 800, 960, 1200]}
+          position="62% center"
+        />
+      </div>
+      <CompetitionWidget class="hero__widget" />
+      <div class="hero__chip glass num" aria-label={`Salt CMJ ${num(jump.after, 1)} centímetres, ${signed(jumpGain, 1)} per cent`}>
+        <span class="hero__chip-ico"><Icon name="arrowUp" size={14} strokeWidth={2.5} /></span>
+        <span>
+          <small>Salt CMJ</small>
+          <strong>{num(jump.after, 1)} cm</strong>
+        </span>
+        <em>{signed(jumpGain, 1, ' %')}</em>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="hero__profile card reveal">
+      <ElevationProfile />
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    padding-top: calc(var(--header-h) + clamp(2rem, 1rem + 4vw, 5rem));
+    background:
+      radial-gradient(60rem 40rem at 85% 0%, var(--gray-0), transparent 70%),
+      var(--bg);
+  }
+  .hero__grid {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: clamp(2.5rem, 1rem + 5vw, 6rem);
+    align-items: center;
+  }
+
+  .hero__text { display: grid; gap: 1.5rem; justify-items: start; }
+  .hero__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.4rem 0.85rem 0.4rem 0.7rem;
+    border-radius: var(--r-pill);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--fg-2);
+  }
+  .hero__dot { position: relative; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--fg); }
+  .hero__dot::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: var(--fg);
+    animation: pulse 2s var(--ease-out) infinite;
+  }
+  @keyframes pulse { to { scale: 2.8; opacity: 0; } }
+
+  .hero__title { max-width: 11ch; }
+  .hero__title em { font-style: normal; color: var(--fg-3); }
+  .hero__lead { max-width: 33rem; }
+  .hero__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+
+  .hero__proof {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    gap: 2.25rem;
+    margin-top: 1rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+  }
+  .hero__proof div { display: flex; flex-direction: column-reverse; }
+  .hero__proof dt { font-size: 0.8125rem; color: var(--fg-2); }
+  .hero__proof dd { font-size: 2rem; font-weight: 650; letter-spacing: -0.04em; line-height: 1.1; }
+
+  /* --- Escena: foto + widgets flotants --- */
+  .hero__stage { position: relative; padding: 0 0 3rem 0; }
+  .hero__photo {
+    aspect-ratio: 4 / 5;
+    border-radius: var(--r-xl);
+    corner-shape: squircle;
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+  }
+  .hero__stage :global(.hero__widget) {
+    position: absolute;
+    left: -3rem;
+    bottom: 0;
+    width: min(20rem, 80%);
+    animation: float-in var(--dur-3) var(--ease-out) 200ms both;
+  }
+  .hero__chip {
+    position: absolute;
+    top: 1.75rem;
+    right: -1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.6rem 0.9rem 0.6rem 0.6rem;
+    border-radius: var(--r-pill);
+    animation: float-in var(--dur-3) var(--ease-out) 380ms both;
+  }
+  .hero__chip-ico {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background: var(--fg);
+    color: var(--bg-elevated);
+  }
+  .hero__chip span:not(.hero__chip-ico) { display: grid; line-height: 1.15; }
+  .hero__chip small { font-size: 0.6875rem; color: var(--fg-2); }
+  .hero__chip strong { font-size: 1rem; font-weight: 650; letter-spacing: -0.02em; }
+  .hero__chip em { font-style: normal; font-size: 0.75rem; font-weight: 600; color: var(--fg-2); }
+
+  @keyframes float-in {
+    from { opacity: 0; translate: 0 1.5rem; scale: 0.96; }
+  }
+
+  .hero__profile {
+    margin-top: clamp(3rem, 2rem + 4vw, 6rem);
+    padding: clamp(1.25rem, 0.5rem + 2.5vw, 2.5rem);
+    border-radius: var(--r-xl);
+    box-shadow: var(--shadow-sm);
+  }
+
+  @media (max-width: 60rem) {
+    .hero__grid { grid-template-columns: 1fr; }
+    .hero__stage { max-width: 34rem; width: 100%; margin-inline: auto; }
+    .hero__stage :global(.hero__widget) { left: -0.75rem; }
+    .hero__chip { right: -0.5rem; }
+  }
+  @media (max-width: 30rem) {
+    .hero__proof { gap: 1.25rem; }
+    .hero__proof dd { font-size: 1.6rem; }
+  }
+</style>

@@ -1,0 +1,78 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import Icon from './Icon.astro';
+import type { IconName } from './icons';
+
+type Variant = 'primary' | 'secondary' | 'glass' | 'ghost';
+
+type Props = (HTMLAttributes<'a'> | HTMLAttributes<'button'>) & {
+  href?: string;
+  variant?: Variant;
+  size?: 'md' | 'lg';
+  icon?: IconName;
+  iconStart?: IconName;
+  class?: string;
+};
+
+const { href, variant = 'primary', size = 'md', icon, iconStart, class: className, ...rest } = Astro.props;
+const Tag = href ? 'a' : 'button';
+---
+
+<Tag
+  href={href}
+  class:list={['btn', `btn--${variant}`, `btn--${size}`, className]}
+  {...(rest as Record<string, unknown>)}
+>
+  {iconStart && <Icon name={iconStart} size={18} />}
+  <span><slot /></span>
+  {icon && <Icon name={icon} size={18} class="btn__icon" />}
+</Tag>
+
+<style>
+  .btn {
+    --_h: 2.75rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: var(--_h);
+    padding-inline: 1.25rem;
+    border-radius: var(--r-pill);
+    font-size: 0.9375rem;
+    font-weight: 560;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    border: 1px solid transparent;
+    transition:
+      transform var(--dur-1) var(--ease-out),
+      background-color var(--dur-2) var(--ease-out),
+      box-shadow var(--dur-2) var(--ease-out);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .btn--lg {
+    --_h: 3.25rem;
+    padding-inline: 1.6rem;
+    font-size: 1rem;
+  }
+  .btn:active { transform: scale(0.97); }
+
+  .btn--primary { background: var(--accent); color: var(--accent-fg); box-shadow: var(--shadow-sm); }
+  .btn--primary:hover { box-shadow: var(--shadow-md); }
+
+  .btn--secondary { background: var(--surface); color: var(--fg); border-color: var(--line-strong); }
+  .btn--secondary:hover { background: var(--surface-2); }
+
+  .btn--glass {
+    background: var(--glass);
+    color: var(--fg);
+    border-color: var(--glass-line);
+    -webkit-backdrop-filter: var(--blur);
+    backdrop-filter: var(--blur);
+  }
+
+  .btn--ghost { color: var(--fg); padding-inline: 0.25rem; }
+  .btn--ghost:hover .btn__icon { translate: 3px 0; }
+
+  .btn__icon { transition: translate var(--dur-2) var(--ease-spring); }
+  .btn:hover .btn__icon { translate: 2px 0; }
+</style>

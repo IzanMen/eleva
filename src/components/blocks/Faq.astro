@@ -1,0 +1,104 @@
+---
+/**
+ * Preguntes freqüents amb <details>: accessibles, indexables (el contingut és
+ * a l'HTML, no carregat amb JS) i en mode acordió exclusiu natiu (`name`).
+ * La pàgina que l'utilitza afegeix el node FAQPage al JSON-LD.
+ */
+import SectionHeader from '@/components/ui/SectionHeader.astro';
+import Icon from '@/components/ui/Icon.astro';
+
+interface Props {
+  faqs: { q: string; a: string }[];
+  title?: string;
+  eyebrow?: string;
+  lead?: string;
+  group?: string;
+  class?: string;
+}
+const {
+  faqs,
+  title = 'Preguntes freqüents',
+  eyebrow = 'Dubtes',
+  lead,
+  group = 'faq',
+  class: className,
+} = Astro.props;
+---
+
+<section class:list={['section faq', className]} aria-labelledby={`${group}-title`}>
+  <div class="container faq__grid">
+    <SectionHeader {eyebrow} {title} {lead} id={`${group}-title`}>
+      <slot />
+    </SectionHeader>
+    <div class="faq__list">
+      {
+        faqs.map((f, i) => (
+          <details name={group} open={i === 0}>
+            <summary>
+              <h3>{f.q}</h3>
+              <span class="faq__toggle">
+                <Icon name="plus" size={16} strokeWidth={2.25} />
+              </span>
+            </summary>
+            <div class="faq__a">
+              <p>{f.a}</p>
+            </div>
+          </details>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .faq__grid { display: grid; grid-template-columns: 1fr 1.5fr; gap: clamp(2rem, 1rem + 4vw, 6rem); align-items: start; }
+  .faq__grid > :global(header) { position: sticky; top: calc(var(--header-h) + 3rem); }
+
+  .faq__list {
+    background: var(--surface);
+    border-radius: var(--r-lg);
+    corner-shape: squircle;
+    border: 1px solid var(--line);
+    overflow: hidden;
+  }
+  details + details { border-top: 1px solid var(--line); }
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 1.35rem 1.5rem;
+    cursor: pointer;
+    list-style: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary h3 { font-size: 1.0625rem; font-weight: 550; letter-spacing: -0.015em; line-height: 1.35; }
+  .faq__toggle {
+    display: grid;
+    place-items: center;
+    width: 1.85rem;
+    height: 1.85rem;
+    flex: none;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    transition: rotate var(--dur-2) var(--ease-spring), background-color var(--dur-2);
+  }
+  details[open] .faq__toggle { rotate: 45deg; background: var(--fg); color: var(--bg-elevated); }
+  .faq__a { padding: 0 1.5rem 1.4rem; color: var(--fg-2); max-width: 42rem; }
+
+  /* Obertura animada (només on hi ha suport per a ::details-content). */
+  @supports selector(::details-content) {
+    details::details-content {
+      block-size: 0;
+      overflow: clip;
+      transition: block-size var(--dur-2) var(--ease-out), content-visibility var(--dur-2) allow-discrete;
+    }
+    details[open]::details-content { block-size: auto; }
+  }
+
+  @media (max-width: 60rem) {
+    .faq__grid { grid-template-columns: 1fr; }
+    .faq__grid > :global(header) { position: static; }
+  }
+</style>

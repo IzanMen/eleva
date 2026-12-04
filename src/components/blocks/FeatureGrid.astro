@@ -1,0 +1,74 @@
+---
+/** Graella genèrica de característiques (principis, valors, què inclou…). */
+import Icon from '@/components/ui/Icon.astro';
+import type { IconName } from '@/components/ui/icons';
+
+interface Item {
+  title: string;
+  text: string;
+  icon?: IconName;
+  kicker?: string;
+}
+interface Props {
+  items: Item[];
+  columns?: 2 | 3 | 4;
+  headingLevel?: 'h2' | 'h3' | 'h4';
+  numbered?: boolean;
+  class?: string;
+}
+const { items, columns = 3, headingLevel = 'h3', numbered = false, class: className } = Astro.props;
+const H = headingLevel;
+---
+
+<ul class:list={['fg', className]} style={`--cols:${columns}`} role="list">
+  {
+    items.map((it, i) => (
+      <li class="fg__item reveal">
+        {it.icon && (
+          <span class="fg__icon">
+            <Icon name={it.icon} size={18} />
+          </span>
+        )}
+        {numbered && <span class="fg__n num">{String(i + 1).padStart(2, '0')}</span>}
+        {it.kicker && <p class="fg__kicker">{it.kicker}</p>}
+        <H class="fg__title">{it.title}</H>
+        <p class="fg__text">{it.text}</p>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .fg { display: grid; grid-template-columns: repeat(var(--cols), 1fr); gap: 1rem; }
+  .fg__item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1.5rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    corner-shape: squircle;
+  }
+  .fg__icon {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    margin-bottom: 1rem;
+    border-radius: 0.8rem;
+    corner-shape: squircle;
+    background: var(--fg);
+    color: var(--bg-elevated);
+  }
+  .fg__n { font-size: 2rem; font-weight: 650; letter-spacing: -0.05em; color: var(--fg-3); line-height: 1; margin-bottom: 1rem; }
+  .fg__kicker { font-size: 0.75rem; font-weight: 600; color: var(--fg-3); }
+  .fg__title { font-size: 1.125rem; letter-spacing: -0.02em; line-height: 1.3; }
+  .fg__text { font-size: 0.9375rem; color: var(--fg-2); line-height: 1.5; }
+  @media (max-width: 60rem) {
+    .fg { grid-template-columns: repeat(min(var(--cols), 2), 1fr); }
+  }
+  @media (max-width: 36rem) {
+    .fg { grid-template-columns: 1fr; }
+  }
+</style>

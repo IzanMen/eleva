@@ -1,0 +1,100 @@
+---
+/** Asimetria esquerra/dreta amb el llindar de risc (10 %) marcat. */
+import Widget from './Widget.astro';
+import { ASYMMETRY, asymmetryIndex, PROGRESS } from '@/data/performance';
+import { num } from '@/lib/format';
+
+interface Props {
+  surface?: 'solid' | 'glass';
+  level?: 'h3' | 'h4' | 'p';
+  class?: string;
+}
+const { surface = 'solid', level = 'h3', class: className } = Astro.props;
+const before = PROGRESS.find((p) => p.label === 'Asimetria')!.before;
+// Escala visual: 0–20 % d'asimetria.
+const pos = (v: number) => `${Math.min(100, (v / 20) * 100)}%`;
+---
+
+<Widget title="Asimetria propulsiva" icon="layers" meta="CMJ · per cama" {surface} {level} class={className}>
+  <div class="ab">
+    <div class="ab__split num" aria-label={`Esquerra ${num(ASYMMETRY.left, 1)} %, dreta ${num(ASYMMETRY.right, 1)} %`}>
+      <div class="ab__side" style={`flex:${ASYMMETRY.left}`}><span>E</span>{num(ASYMMETRY.left, 1)} %</div>
+      <div class="ab__side ab__side--r" style={`flex:${ASYMMETRY.right}`}>{num(ASYMMETRY.right, 1)} %<span>D</span></div>
+    </div>
+
+    <div class="ab__scale" aria-hidden="true">
+      <span class="ab__zone" style={`width:${pos(ASYMMETRY.threshold)}`}>Zona segura</span>
+      <span class="ab__mark ab__mark--before" style={`left:${pos(before)}`}><i>Inici</i></span>
+      <span class="ab__mark" style={`left:${pos(asymmetryIndex)}`}><i>Ara</i></span>
+      <span class="ab__ticks num"><b>0 %</b><b>10 %</b><b>20 %</b></span>
+    </div>
+
+    <p class="ab__value num"><strong>{num(asymmetryIndex, 1)} %</strong> d'asimetria · des de {num(before, 1)} %</p>
+  </div>
+</Widget>
+
+<style>
+  .ab { display: grid; gap: 1.5rem; }
+  .ab__split { display: flex; gap: 4px; height: 3rem; font-size: 0.9375rem; font-weight: 650; }
+  .ab__side {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-inline: 0.9rem;
+    border-radius: var(--r-sm) 0.3rem 0.3rem var(--r-sm);
+    background: var(--data-3);
+    color: var(--fg);
+  }
+  .ab__side--r {
+    justify-content: flex-end;
+    border-radius: 0.3rem var(--r-sm) var(--r-sm) 0.3rem;
+    background: var(--data-1);
+    color: var(--bg-elevated);
+  }
+  .ab__side span { font-size: 0.6875rem; font-weight: 600; opacity: 0.7; }
+
+  .ab__scale { position: relative; height: 0.5rem; border-radius: 1rem; background: var(--accent-soft); margin-top: 1.25rem; }
+  .ab__zone {
+    position: absolute;
+    inset: 0 auto 0 0;
+    border-radius: 1rem;
+    background: var(--data-3);
+    font-size: 0.625rem;
+    color: transparent;
+  }
+  .ab__mark {
+    position: absolute;
+    top: 50%;
+    width: 0.95rem;
+    height: 0.95rem;
+    translate: -50% -50%;
+    border-radius: 50%;
+    background: var(--data-1);
+    box-shadow: 0 0 0 3px var(--bg-elevated);
+  }
+  .ab__mark--before { background: var(--bg-elevated); box-shadow: inset 0 0 0 2px var(--data-2); }
+  .ab__mark i {
+    position: absolute;
+    bottom: 1.3rem;
+    left: 50%;
+    translate: -50% 0;
+    font-size: 0.625rem;
+    font-style: normal;
+    font-weight: 600;
+    color: var(--fg-2);
+    white-space: nowrap;
+  }
+  .ab__ticks {
+    position: absolute;
+    top: 1rem;
+    inset-inline: 0;
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.625rem;
+    color: var(--fg-3);
+  }
+  .ab__ticks b { font-weight: 400; }
+  .ab__ticks b:nth-child(2) { position: absolute; left: 50%; translate: -50% 0; }
+  .ab__value { margin-top: 0.75rem; font-size: 0.8125rem; color: var(--fg-2); }
+  .ab__value strong { font-size: 1.375rem; color: var(--fg); letter-spacing: -0.03em; }
+</style>

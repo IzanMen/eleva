@@ -1,0 +1,83 @@
+---
+/**
+ * Abans / després de cada variable entre dues valoracions. El "millor" de
+ * cada mètrica té sentit propi (més salt és millor; menys temps de sprint també).
+ */
+import Widget from './Widget.astro';
+import { PROGRESS, MACROCYCLE } from '@/data/performance';
+import { num, signed } from '@/lib/format';
+
+interface Props {
+  surface?: 'solid' | 'glass';
+  level?: 'h3' | 'h4' | 'p';
+  class?: string;
+}
+const { surface = 'solid', level = 'h3', class: className } = Astro.props;
+const [first, , third] = MACROCYCLE.assessments;
+
+const rows = PROGRESS.map((p) => {
+  const change = ((p.after - p.before) / p.before) * 100;
+  const improved = p.better === 'higher' ? change > 0 : change < 0;
+  const max = Math.max(p.before, p.after);
+  return { ...p, change, improved, wBefore: (p.before / max) * 100, wAfter: (p.after / max) * 100 };
+});
+---
+
+<Widget title="Progrés entre valoracions" icon="chart" meta={`S${first} → S${third}`} {surface} {level} class={className}>
+  <ul class="pb" role="list">
+    {
+      rows.map((r) => (
+        <li class="pb__row">
+          <div class="pb__head">
+            <span class="pb__label">{r.label}</span>
+            <span class:list={['pb__delta num', { 'is-good': r.improved }]}>
+              {r.improved ? '▲' : '▼'} {signed(r.change, 1, ' %')}
+            </span>
+          </div>
+          <div class="pb__bars" aria-hidden="true">
+            <span class="bar bar--before" style={`--w:${r.wBefore}%`} />
+            <span class="bar bar--after" style={`--w:${r.wAfter}%`} />
+          </div>
+          <p class="pb__vals num">
+            <span>{num(r.before, r.decimals)}</span>
+            <span aria-label="a">→</span>
+            <strong>{num(r.after, r.decimals)}</strong> <small>{r.unit}</small>
+          </p>
+        </li>
+      ))
+    }
+  </ul>
+</Widget>
+
+<style>
+  .pb { display: grid; gap: 1rem; }
+  .pb__head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+  .pb__label { font-size: 0.875rem; font-weight: 550; }
+  .pb__delta {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.1rem 0.45rem;
+    border-radius: var(--r-pill);
+    background: var(--accent-soft);
+    color: var(--fg-2);
+  }
+  .pb__delta.is-good { background: var(--fg); color: var(--bg-elevated); }
+  .pb__bars { display: grid; gap: 3px; margin-block: 0.45rem 0.3rem; }
+  .bar { display: block; height: 6px; width: var(--w); border-radius: 3px; transform-origin: left; }
+  .bar--before { background: var(--data-3); }
+  .bar--after { background: var(--data-1); }
+  .pb__vals { display: flex; gap: 0.4rem; align-items: baseline; font-size: 0.8125rem; color: var(--fg-2); }
+  .pb__vals strong { color: var(--fg); font-weight: 650; }
+  .pb__vals small { font-size: 0.75rem; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .bar {
+        animation: grow linear both;
+        animation-timeline: view();
+        animation-range: entry 20% cover 40%;
+      }
+    }
+  }
+  @keyframes grow { from { scale: 0 1; } }
+</style>

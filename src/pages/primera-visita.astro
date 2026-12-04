@@ -1,0 +1,160 @@
+---
+/**
+ * PRIMERA VISITA / RESERVA · Pàgina de conversió.
+ * Ordre pensat per reduir fricció: què és → què inclou → formulari →
+ * què passa després → dubtes → altres vies de contacte.
+ */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/blocks/PageHero.astro';
+import StartSteps from '@/components/blocks/StartSteps.astro';
+import VisitForm from '@/components/blocks/VisitForm.astro';
+import FeatureGrid from '@/components/blocks/FeatureGrid.astro';
+import Faq from '@/components/blocks/Faq.astro';
+import SectionHeader from '@/components/ui/SectionHeader.astro';
+import Button from '@/components/ui/Button.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { getFaqs } from '@/lib/content';
+import { faqNode, abs } from '@/lib/schema';
+import { SITE, telHref, mailHref, whatsappHref } from '@/config/site';
+import { VARIABLE_COUNT } from '@/data/performance';
+
+const faqs = await getFaqs({ topics: ['reserva'] });
+const url = abs(Astro.site!, '/primera-visita/');
+const crumbs = [
+  { name: 'Inici', path: '/' },
+  { name: 'Primera visita', path: '/primera-visita/' },
+];
+
+// TODO: preu i condicions reals.
+const VISIT = [
+  { label: 'Durada', value: '90 min' },
+  { label: 'Variables', value: String(VARIABLE_COUNT) },
+  { label: 'Preu', value: '00 €' },
+  { label: 'Informe', value: 'Inclòs' },
+];
+---
+
+<BaseLayout
+  title="Reserva la primera visita"
+  description="Reserva la teva primera valoració a ELEVA: 90 minuts de proves de rendiment, informe amb prioritats i proposta de pla. Et contestem en menys de 24 hores."
+  crumbs={crumbs}
+  schema={[faqNode(url, faqs)]}
+>
+  <PageHero
+    crumbs={crumbs}
+    eyebrow="Primera visita"
+    title="El primer pas és <em>saber on ets.</em>"
+    lead="Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."
+  >
+    <Fragment slot="actions">
+      <Button href="#formulari" size="lg" icon="arrowDown">Omple la sol·licitud</Button>
+      <Button href={whatsappHref} size="lg" variant="glass" iconStart="whatsapp" rel="noopener" target="_blank">WhatsApp</Button>
+    </Fragment>
+    <div slot="aside" class="ticket glass">
+      <p class="ticket__label">Primera valoració</p>
+      <dl class="ticket__grid num">
+        {VISIT.map((v) => <div><dt>{v.label}</dt><dd>{v.value}</dd></div>)}
+      </dl>
+      <p class="ticket__note">
+        <Icon name="check" size={14} strokeWidth={2.5} /> Sense compromís de continuar
+      </p>
+    </div>
+  </PageHero>
+
+  <StartSteps showCta={false} title="Com funciona <em>la reserva.</em>" />
+
+  <!-- Formulari -->
+  <section class="section" aria-labelledby="form-title">
+    <div class="container booking">
+      <div class="booking__intro">
+        <SectionHeader
+          eyebrow="Sol·licitud"
+          title="Explica'ns <em>el teu objectiu.</em>"
+          lead="Dos minuts. Et truquem en menys de 24 hores laborables per acabar de concretar el dia i l'hora."
+          id="form-title"
+        />
+        <ul class="booking__trust" role="list">
+          <li><Icon name="clock" size={18} /> Resposta en menys de 24 h</li>
+          <li><Icon name="shield" size={18} /> Les teves dades només per a aquesta sol·licitud</li>
+          <li><Icon name="calendar" size={18} /> Tu tries el dia i l'hora</li>
+        </ul>
+      </div>
+      <div class="booking__form">
+        <VisitForm />
+      </div>
+    </div>
+  </section>
+
+  <!-- Després de la sol·licitud -->
+  <section class="section-tight" aria-labelledby="despres-title">
+    <div class="container">
+      <SectionHeader eyebrow="Després d'enviar-la" title="Què passa <em>a continuació.</em>" id="despres-title" />
+      <FeatureGrid
+        columns={3}
+        numbered
+        items={[
+          { title: 'Et truquem', text: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit sed do eiusmod tempor.' },
+          { title: 'Reps la confirmació', text: 'Ut enim ad minim veniam, quis nostrud exercitation: dia, hora i què portar.' },
+          { title: 'Vens a la valoració', text: 'Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore.' },
+        ]}
+      />
+    </div>
+  </section>
+
+  <Faq faqs={faqs} title="Dubtes sobre la reserva" group="faq-reserva" />
+
+  <!-- Vies alternatives -->
+  <section class="section-tight" aria-labelledby="alt-title">
+    <div class="container">
+      <SectionHeader eyebrow="Prefereixes parlar?" title="Altres maneres <em>de contactar.</em>" id="alt-title" />
+      <ul class="alt" role="list">
+        <li><a href={telHref} class="alt__card"><Icon name="phone" size={22} /><span><strong>Truca'ns</strong>{SITE.contact.phoneDisplay}</span></a></li>
+        <li><a href={whatsappHref} rel="noopener" target="_blank" class="alt__card"><Icon name="whatsapp" size={22} /><span><strong>WhatsApp</strong>Resposta ràpida</span></a></li>
+        <li><a href={mailHref} class="alt__card"><Icon name="mail" size={22} /><span><strong>Correu</strong>{SITE.contact.email}</span></a></li>
+      </ul>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .ticket { padding: 1.5rem; border-radius: var(--r-xl); corner-shape: squircle; background: var(--surface); }
+  .ticket__label { font-size: 0.8125rem; font-weight: 600; color: var(--fg-3); margin-bottom: 1rem; }
+  .ticket__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line); border-radius: var(--r-md); overflow: hidden; }
+  .ticket__grid div { display: flex; flex-direction: column-reverse; padding: 1rem; background: var(--surface); }
+  .ticket__grid dt { font-size: 0.75rem; color: var(--fg-2); }
+  .ticket__grid dd { font-size: 1.75rem; font-weight: 650; letter-spacing: -0.04em; }
+  .ticket__note { display: flex; align-items: center; gap: 0.4rem; margin-top: 1rem; font-size: 0.8125rem; color: var(--fg-2); }
+
+  .booking { display: grid; grid-template-columns: 1fr 1.25fr; gap: clamp(2rem, 1rem + 4vw, 6rem); align-items: start; }
+  .booking__intro { position: sticky; top: calc(var(--header-h) + 3rem); }
+  .booking__trust { display: grid; gap: 0.85rem; }
+  .booking__trust li { display: flex; gap: 0.75rem; align-items: center; color: var(--fg-2); }
+  .booking__form {
+    padding: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: var(--r-xl);
+    corner-shape: squircle;
+  }
+
+  .alt { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+  .alt__card {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.5rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    corner-shape: squircle;
+    transition: box-shadow var(--dur-2);
+  }
+  .alt__card:hover { box-shadow: var(--shadow-md); }
+  .alt__card span { display: grid; color: var(--fg-2); font-size: 0.875rem; }
+  .alt__card strong { color: var(--fg); font-size: 1rem; }
+
+  @media (max-width: 60rem) {
+    .booking, .alt { grid-template-columns: 1fr; }
+    .booking__intro { position: static; }
+  }
+</style>

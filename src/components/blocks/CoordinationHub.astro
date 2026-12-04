@@ -1,0 +1,135 @@
+---
+/**
+ * Coordinació entre especialistes: l'esportista al centre i un sol pla.
+ *
+ * Lectura del gràfic:
+ * - Arcs exteriors: els especialistes parlen entre ells (anell continu).
+ * - Connectors curts: cada especialista aporta dades al pla de l'esportista.
+ *   Un pols viatja cap al centre → la informació conflueix en una sola persona.
+ * Cap línia travessa el nucli: el centre queda net, com l'esportista al mig de tot.
+ */
+import { getCollection } from 'astro:content';
+import Logo from '@/components/ui/Logo.astro';
+import { arcPath } from '@/lib/chart';
+
+const team = (await getCollection('team')).sort((a, b) => a.data.order - b.data.order).slice(0, 4);
+
+const C = 200; // centre del viewBox
+const R_NODE = 150; // òrbita dels especialistes
+const R_HALO = 92; // anell que envolta el nucli
+const R_CORE = 80; // nucli (l'esportista)
+const GAP = 12; // els arcs neixen i moren sota les càpsules (opaques)
+const angles = [-45, 45, 135, 225];
+
+const polar = (deg: number, r: number) => {
+  const a = ((deg - 90) * Math.PI) / 180;
+  return { x: C + r * Math.cos(a), y: C + r * Math.sin(a) };
+};
+const arcs = angles.map((a, i) => arcPath(C, C, R_NODE, a + GAP, (angles[i + 1] ?? angles[0] + 360) - GAP));
+const spokes = angles.map((a) => ({ from: polar(a, R_NODE), to: polar(a, R_HALO), dot: polar(a, R_HALO) }));
+---
+
+<figure
+  class="hub"
+  aria-label={`Coordinació: ${team.map((t) => t.data.role).join(', ')} comparteixen dades i treballen sobre un únic pla per a l'esportista.`}
+>
+  <svg viewBox="0 0 400 400" aria-hidden="true" class="hub__svg">
+    <circle cx={C} cy={C} r={R_NODE} class="orbit"></circle>
+    {arcs.map((d) => <path d={d} class="arc" />)}
+
+    <circle cx={C} cy={C} r={R_HALO} class="halo"></circle>
+    <circle cx={C} cy={C} r={R_CORE} class="core"></circle>
+
+    {
+      spokes.map((s, i) => (
+        <g style={`--i:${i}`}>
+          <line x1={s.from.x} y1={s.from.y} x2={s.to.x} y2={s.to.y} class="spoke" />
+          <line x1={s.from.x} y1={s.from.y} x2={s.to.x} y2={s.to.y} class="pulse" pathLength="1" />
+          <circle cx={s.dot.x} cy={s.dot.y} r="3.5" class="joint" />
+        </g>
+      ))
+    }
+  </svg>
+
+  <div class="hub__core">
+    <Logo variant="mark" />
+    <strong>Un esportista</strong>
+    <span>Un sol pla</span>
+  </div>
+
+  {
+    team.map((t, i) => {
+      const p = polar(angles[i], R_NODE);
+      return (
+        <span class="hub__node" style={`left:${(p.x / 400) * 100}%;top:${(p.y / 400) * 100}%`}>
+          {t.data.role}
+        </span>
+      );
+    })
+  }
+</figure>
+
+<style>
+  .hub { position: relative; aspect-ratio: 1; width: 100%; max-width: 30rem; margin-inline: auto; }
+  .hub__svg { width: 100%; height: 100%; overflow: visible; }
+
+  /* Òrbita: pista subtil + arcs continus entre especialistes */
+  .orbit { fill: none; stroke: var(--line); stroke-width: 1; }
+  .arc { fill: none; stroke: var(--data-2); stroke-width: 1.5; stroke-linecap: round; }
+
+  /* Nucli: disc net, amb un halo fi al voltant */
+  .halo { fill: none; stroke: var(--line-strong); stroke-width: 1; stroke-dasharray: 1.5 4; }
+  .core { fill: var(--surface); stroke: var(--line); stroke-width: 1; filter: drop-shadow(0 6px 14px rgb(0 0 0 / 0.06)); }
+
+  /* Connectors: acaben al halo, mai dins del nucli */
+  .spoke { stroke: var(--data-3); stroke-width: 1.5; }
+  .joint { fill: var(--data-1); stroke: var(--bg); stroke-width: 2.5; }
+  .pulse { stroke: var(--data-1); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 0.22 1; stroke-dashoffset: 0.22; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .pulse { animation: flow 2.8s var(--ease-out) infinite; animation-delay: calc(var(--i) * 0.7s); }
+  }
+  @keyframes flow {
+    from { stroke-dashoffset: 0.22; opacity: 0; }
+    15% { opacity: 1; }
+    80% { opacity: 1; }
+    to { stroke-dashoffset: -1; opacity: 0; }
+  }
+
+  .hub__core {
+    position: absolute;
+    inset: 50% auto auto 50%;
+    translate: -50% -50%;
+    display: grid;
+    justify-items: center;
+    gap: 0.15rem;
+    text-align: center;
+    font-size: 0.8125rem;
+    color: var(--fg-2);
+  }
+  .hub__core :global(.logo__mark) { width: 2.5rem; height: 2.5rem; margin-bottom: 0.45rem; }
+  .hub__core strong { font-size: 1rem; letter-spacing: -0.02em; color: var(--fg); }
+
+  @media (max-width: 30rem) {
+    .hub__node { width: 8.25rem; min-height: 3rem; font-size: 0.75rem; }
+  }
+
+  .hub__node {
+    position: absolute;
+    translate: -50% -50%;
+    display: grid;
+    place-items: center;
+    width: 9.75rem;
+    min-height: 3.4rem;
+    padding: 0.5rem 0.9rem;
+    border-radius: var(--r-pill);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-md);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    text-align: center;
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+</style>

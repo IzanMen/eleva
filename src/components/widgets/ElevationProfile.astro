@@ -1,0 +1,269 @@
+---
+/**
+ * PERFIL D'ELEVACIÓ · element signatura d'ELEVA.
+ *
+ * La preparació d'un esportista dibuixada com el perfil d'una etapa de
+ * muntanya: setmanes de càrrega que pugen, descàrregues que recuperen i un
+ * cim que coincideix exactament amb el dia de la competició.
+ * Traç continu = fet. Traç discontinu = planificat.
+ */
+import { ATHLETE, MACROCYCLE, currentPhase } from '@/data/performance';
+import { linePath, smoothPath, areaPath, scale } from '@/lib/chart';
+import { num, signed } from '@/lib/format';
+
+interface Props {
+  class?: string;
+  compact?: boolean;
+  /** Prefix d'id únic si el component apareix més d'un cop a la mateixa pàgina. */
+  uid?: string;
+}
+const { class: className, compact = false, uid = 'elev' } = Astro.props;
+
+const W = 1000;
+const H = 300;
+const weeks = MACROCYCLE.index.length;
+const x = scale(1, weeks, 16, W - 16);
+const y = scale(96, 120, H - 12, 18);
+
+const pts = MACROCYCLE.index.map((v, i) => [x(i + 1), y(v)] as [number, number]);
+const now = ATHLETE.week;
+const done = pts.slice(0, now);
+const plan = pts.slice(now - 1);
+
+const doneLine = smoothPath(done, 0.6);
+const planLine = smoothPath(plan, 0.6);
+const area = areaPath(doneLine, done[0][0], done.at(-1)![0], H);
+
+const pct = (px: number) => `${(px / W) * 100}%`;
+const pctY = (py: number) => `${(py / H) * 100}%`;
+const gain = MACROCYCLE.index[now - 1] - MACROCYCLE.index[0];
+const target = MACROCYCLE.index.at(-1)!;
+const gridLines = [100, 105, 110, 115, 120];
+---
+
+<figure
+  class:list={['elev', { 'elev--compact': compact }, className]}
+  aria-labelledby={`${uid}-title`}
+  aria-describedby={`${uid}-desc`}
+>
+  <div class="elev__head">
+    <div>
+      <p id={`${uid}-title`} class="elev__title">El camí fins al dia D</p>
+      <p class="elev__sub num">
+        {ATHLETE.sport} · setmana {now} de {weeks} · fase de {currentPhase.name.toLowerCase()}
+      </p>
+    </div>
+    <ul class="elev__legend" role="list">
+      <li><i class="k k--done"></i>Fet</li>
+      <li><i class="k k--plan"></i>Planificat</li>
+      <li><i class="k k--test"></i>Reavaluació</li>
+    </ul>
+  </div>
+
+  <div class="elev__chart">
+    <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id={`${uid}-fill`} x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" stop-color="var(--data-1)" stop-opacity="0.16"></stop>
+          <stop offset="1" stop-color="var(--data-1)" stop-opacity="0"></stop>
+        </linearGradient>
+      </defs>
+      {gridLines.map((g) => <path class="grid" d={linePath([[0, y(g)], [W, y(g)]])} />)}
+      {
+        MACROCYCLE.deloads.map((w) => (
+          <rect class="deload" x={x(w) - 14} y="0" width="28" height={H} />
+        ))
+      }
+      <path class="area" d={area} fill={`url(#${uid}-fill)`}></path>
+      <path class="line line--plan" d={planLine}></path>
+      <path class="line line--done draw" d={doneLine} pathLength="1"></path>
+    </svg>
+
+    {
+      MACROCYCLE.assessments.map((w) => (
+        <span
+          class:list={['dot', { 'dot--future': w > now }]}
+          style={`left:${pct(x(w))};top:${pctY(y(MACROCYCLE.index[w - 1]))}`}
+        />
+      ))
+    }
+
+    <span class="today" style={`left:${pct(x(now))}`}>
+      <span class="today__pin" style={`top:${pctY(y(MACROCYCLE.index[now - 1]))}`}></span>
+      <span class="today__label num">Avui · {signed((gain / MACROCYCLE.index[0]) * 100, 1, ' %')}</span>
+    </span>
+
+    <span class="peak" style={`left:${pct(x(weeks))};top:${pctY(y(target))}`}>
+      <span class="peak__label">
+        <strong>Dia D</strong>
+        <span class="num">{ATHLETE.daysToCompetition} dies</span>
+      </span>
+    </span>
+
+    <span class="yaxis num" aria-hidden="true">
+      {gridLines.map((g) => <span style={`top:${pctY(y(g))}`}>{g}</span>)}
+    </span>
+  </div>
+
+  <div class="elev__phases num" style={`--weeks:${weeks}`} aria-hidden="true">
+    {
+      MACROCYCLE.phases.map((p) => (
+        <span
+          class:list={['phase', { 'phase--now': p === currentPhase }]}
+          style={`grid-column:${p.from} / ${p.to + 1}`}
+        >
+          {p.name}
+        </span>
+      ))
+    }
+    {
+      Array.from({ length: weeks }, (_, i) => (
+        <span class:list={['wk', { 'wk--now': i + 1 === now }]} style={`grid-column:${i + 1}`}>
+          S{i + 1}
+        </span>
+      ))
+    }
+  </div>
+
+  <figcaption id={`${uid}-desc`} class="sr-only">
+    Índex de rendiment setmanal d'un esportista d'exemple durant un macrocicle de {weeks} setmanes. Parteix de
+    100 a la valoració inicial, arriba a {num(MACROCYCLE.index[now - 1], 1)} a la setmana {now} i està
+    planificat per assolir {num(target, 1)} el dia de la competició, amb descàrregues a les setmanes{' '}
+    {MACROCYCLE.deloads.join(', ')}.
+  </figcaption>
+</figure>
+
+<style>
+  .elev {
+    --h: clamp(11rem, 8rem + 10vw, 17rem);
+    display: grid;
+    gap: 1.25rem;
+  }
+  .elev--compact { --h: clamp(9rem, 7rem + 6vw, 12rem); }
+
+  .elev__head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 0.75rem 2rem; }
+  .elev__title { font-size: var(--text-lg); font-weight: 600; letter-spacing: -0.02em; }
+  .elev__sub { font-size: var(--text-sm); color: var(--fg-2); }
+  .elev__legend { display: flex; gap: 1rem; font-size: 0.75rem; color: var(--fg-2); }
+  .elev__legend li { display: flex; align-items: center; gap: 0.4rem; }
+  .k { display: inline-block; width: 1rem; height: 0; border-top: 2px solid var(--data-1); }
+  .k--plan { border-top-style: dashed; border-color: var(--data-2); }
+  .k--test { width: 0.5rem; height: 0.5rem; border: 1.5px solid var(--data-1); border-radius: 50%; background: var(--bg-elevated); }
+
+  .elev__chart { position: relative; height: var(--h); margin-left: 1.75rem; }
+  svg { width: 100%; height: 100%; overflow: visible; }
+  .grid { stroke: var(--data-grid); stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .deload { fill: var(--data-grid); opacity: 0.6; }
+  .line { fill: none; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
+  .line--done { stroke: var(--data-1); stroke-width: 2.5; }
+  .line--plan { stroke: var(--data-2); stroke-width: 2; stroke-dasharray: 2 6; }
+
+  .dot, .today__pin {
+    position: absolute;
+    translate: -50% -50%;
+    border-radius: 50%;
+  }
+  .dot {
+    width: 0.6rem;
+    height: 0.6rem;
+    background: var(--bg-elevated);
+    border: 2px solid var(--data-1);
+  }
+  .dot--future { border-color: var(--data-2); }
+
+  .today {
+    position: absolute;
+    top: -0.5rem;
+    bottom: 0;
+    width: 0;
+    border-left: 1px dashed var(--line-strong);
+  }
+  .today__pin {
+    left: 0;
+    width: 0.85rem;
+    height: 0.85rem;
+    background: var(--data-1);
+    box-shadow: 0 0 0 4px var(--bg-elevated);
+  }
+  .today__pin::after {
+    content: '';
+    position: absolute;
+    inset: -6px;
+    border-radius: 50%;
+    border: 1.5px solid var(--data-1);
+    animation: ping 2.4s var(--ease-out) infinite;
+  }
+  @keyframes ping {
+    from { opacity: 0.8; scale: 0.6; }
+    to { opacity: 0; scale: 2.2; }
+  }
+  .today__label {
+    position: absolute;
+    top: -1.75rem;
+    translate: -50% 0;
+    padding: 0.2rem 0.55rem;
+    border-radius: var(--r-pill);
+    background: var(--fg);
+    color: var(--bg-elevated);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .peak { position: absolute; width: 0; height: 0; }
+  .peak::before {
+    content: '';
+    position: absolute;
+    left: -0.4rem;
+    top: -0.4rem;
+    width: 0.8rem;
+    height: 0.8rem;
+    rotate: 45deg;
+    border: 2px solid var(--data-2);
+    background: var(--bg-elevated);
+  }
+  .peak__label {
+    position: absolute;
+    right: -0.25rem;
+    bottom: 1rem;
+    display: grid;
+    justify-items: end;
+    font-size: 0.75rem;
+    line-height: 1.25;
+    color: var(--fg-2);
+    white-space: nowrap;
+  }
+  .peak__label strong { color: var(--fg); font-size: 0.875rem; }
+
+  .yaxis { position: absolute; inset: 0 auto 0 -1.75rem; width: 1.5rem; font-size: 0.625rem; color: var(--fg-3); }
+  .yaxis span { position: absolute; right: 0; translate: 0 -50%; }
+
+  .elev__phases {
+    display: grid;
+    grid-template-columns: repeat(var(--weeks), 1fr);
+    row-gap: 0.4rem;
+    margin-left: 1.75rem;
+    font-size: 0.6875rem;
+    color: var(--fg-3);
+  }
+  .phase {
+    grid-row: 1;
+    padding: 0.35rem 0.6rem;
+    margin-inline: 2px;
+    border-radius: var(--r-xs);
+    background: var(--accent-soft);
+    color: var(--fg-2);
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .phase--now { background: var(--fg); color: var(--bg-elevated); }
+  .wk { grid-row: 2; text-align: center; }
+  .wk--now { color: var(--fg); font-weight: 600; }
+
+  @media (max-width: 40rem) {
+    .wk:nth-child(even of .wk) { visibility: hidden; }
+    .phase { font-size: 0.625rem; padding-inline: 0.35rem; }
+  }
+</style>

@@ -1,0 +1,92 @@
+---
+/**
+ * Equip professional. Cada persona té un ancoratge (#slug) que fa de @id del
+ * seu node Person al JSON-LD: els articles que signen hi apunten (E-E-A-T).
+ */
+import { getCollection } from 'astro:content';
+import Media from '@/components/ui/Media.astro';
+
+interface Props {
+  variant?: 'rail' | 'grid';
+  headingLevel?: 'h3' | 'h2';
+}
+const { variant = 'rail', headingLevel = 'h3' } = Astro.props;
+const H = headingLevel;
+const team = (await getCollection('team')).sort((a, b) => a.data.order - b.data.order);
+const services = new Map((await getCollection('services')).map((s) => [s.id, s.data.name]));
+---
+
+<ul class:list={['team', `team--${variant}`, { reveal: variant === 'rail' }]} role="list">
+  {
+    team.map((p) => (
+      <li class="tm" id={variant === 'grid' ? p.id : undefined}>
+        <article class="tm__card">
+          <div class="tm__photo">
+            <Media src={p.data.image} alt={`${p.data.name}, ${p.data.role.toLowerCase()} a ELEVA`} sizes="(min-width: 960px) 300px, 70vw" widths={[360, 540, 720]} position="center 30%" />
+          </div>
+          <div class="tm__body">
+            <H class="tm__name">{p.data.name}</H>
+            <p class="tm__role">{p.data.role}</p>
+            <ul class="tm__creds" role="list">
+              {p.data.credentials.map((c) => <li>{c}</li>)}
+            </ul>
+            {variant === 'grid' && (
+              <>
+                <p class="tm__bio">{p.data.bio}</p>
+                <p class="tm__links">
+                  {p.data.services.map((s) => (
+                    <a href={`/serveis/${s.id}/`}>{services.get(s.id)}</a>
+                  ))}
+                </p>
+              </>
+            )}
+          </div>
+        </article>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .team--rail {
+    --inset: max(var(--gutter), (100vw - var(--container)) / 2);
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: min(17.5rem, 72vw);
+    gap: 1rem;
+    padding-inline: var(--inset);
+    padding-bottom: 1rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--inset);
+    scrollbar-width: none;
+  }
+  .team--rail::-webkit-scrollbar { display: none; }
+  .team--rail .tm { scroll-snap-align: start; }
+  .team--grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 1rem; }
+
+  .tm__card {
+    height: 100%;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    corner-shape: squircle;
+    overflow: hidden;
+  }
+  .tm__photo { aspect-ratio: 4 / 5; overflow: hidden; }
+  .tm__body { display: grid; gap: 0.35rem; padding: 1.25rem 1.25rem 1.5rem; }
+  .tm__name { font-size: 1.1875rem; letter-spacing: -0.025em; }
+  .tm__role { font-size: 0.875rem; color: var(--fg-2); }
+  .tm__creds { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.6rem; }
+  .tm__creds li {
+    padding: 0.2rem 0.55rem;
+    border-radius: var(--r-pill);
+    background: var(--accent-soft);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    color: var(--fg-2);
+  }
+  .tm__bio { margin-top: 0.75rem; font-size: 0.9375rem; color: var(--fg-2); }
+  .tm__links { display: flex; flex-wrap: wrap; gap: 0.25rem 0.9rem; margin-top: 0.5rem; font-size: 0.8125rem; font-weight: 600; }
+  .tm__links a { text-decoration: underline; text-underline-offset: 0.2em; text-decoration-color: var(--line-strong); }
+</style>

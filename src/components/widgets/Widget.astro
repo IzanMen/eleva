@@ -1,0 +1,102 @@
+---
+/**
+ * Contenidor de widget tipus iOS. Tots els panells de dades d'ELEVA en
+ * comparteixen l'estructura: capçalera (icona + context), contingut i peu.
+ */
+import Icon from '@/components/ui/Icon.astro';
+import type { IconName } from '@/components/ui/icons';
+
+interface Props {
+  title: string;
+  icon?: IconName;
+  meta?: string;
+  surface?: 'solid' | 'glass';
+  /** Nivell semàntic del títol dins la pàgina. */
+  level?: 'h3' | 'h4' | 'p';
+  illustrative?: boolean;
+  class?: string;
+}
+
+const { title, icon, meta, surface = 'solid', level = 'h3', illustrative = true, class: className } = Astro.props;
+const Title = level;
+---
+
+<figure class:list={['widget', `widget--${surface}`, className]}>
+  <header class="widget__head">
+    {
+      icon && (
+        <span class="widget__icon">
+          <Icon name={icon} size={15} strokeWidth={2} />
+        </span>
+      )
+    }
+    <Title class="widget__title">{title}</Title>
+    {meta && <span class="widget__meta num">{meta}</span>}
+  </header>
+  <div class="widget__body">
+    <slot />
+  </div>
+  {
+    (Astro.slots.has('footer') || illustrative) && (
+      <figcaption class="widget__foot">
+        <slot name="footer" />
+        {illustrative && <span class="widget__note">Exemple il·lustratiu</span>}
+      </figcaption>
+    )
+  }
+</figure>
+
+<style>
+  .widget {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: clamp(1rem, 0.8rem + 0.8vw, 1.5rem);
+    border-radius: var(--r-lg);
+    corner-shape: squircle;
+    min-width: 0;
+  }
+  .widget--solid {
+    background: var(--surface);
+    border: 1px solid var(--line);
+  }
+  .widget--glass {
+    background: var(--glass);
+    -webkit-backdrop-filter: var(--blur);
+    backdrop-filter: var(--blur);
+    border: 1px solid var(--glass-line);
+    box-shadow: var(--shadow-lg);
+  }
+  .widget__head { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
+  .widget__icon {
+    display: grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 0.45rem;
+    background: var(--fg);
+    color: var(--bg-elevated);
+    flex: none;
+  }
+  .widget__title {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+    color: var(--fg);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .widget__meta { margin-left: auto; font-size: 0.75rem; color: var(--fg-3); white-space: nowrap; }
+  .widget__body { flex: 1; min-width: 0; }
+  .widget__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    color: var(--fg-3);
+  }
+  .widget__note { margin-left: auto; }
+</style>

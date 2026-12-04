@@ -1,0 +1,295 @@
+---
+/**
+ * Plantilla de servei. Una URL = una intenció de cerca (paraula clau principal
+ * al <title>, H1, URL, primer paràgraf i alt de la imatge principal).
+ * Enllaçat intern: serveis relacionats, guies del tema i professionals que el fan.
+ */
+import type { GetStaticPaths } from 'astro';
+import { getCollection, getEntries, render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/blocks/PageHero.astro';
+import Faq from '@/components/blocks/Faq.astro';
+import CtaFinal from '@/components/blocks/CtaFinal.astro';
+import GuideCard from '@/components/blocks/GuideCard.astro';
+import SectionHeader from '@/components/ui/SectionHeader.astro';
+import Button from '@/components/ui/Button.astro';
+import Icon from '@/components/ui/Icon.astro';
+import Media from '@/components/ui/Media.astro';
+import type { IconName } from '@/components/ui/icons';
+import ForceVelocity from '@/components/widgets/ForceVelocity.astro';
+import JumpTrace from '@/components/widgets/JumpTrace.astro';
+import AsymmetryBar from '@/components/widgets/AsymmetryBar.astro';
+import ReturnToPlay from '@/components/widgets/ReturnToPlay.astro';
+import ReadinessRings from '@/components/widgets/ReadinessRings.astro';
+import { faqNode, serviceNode, abs } from '@/lib/schema';
+import { getGuides } from '@/lib/content';
+import { CTA_NAV } from '@/config/nav';
+import { whatsappHref } from '@/config/site';
+
+export const getStaticPaths = (async () => {
+  const services = await getCollection('services');
+  return services.map((service) => ({ params: { slug: service.id }, props: { service } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  service: CollectionEntry<'services'>;
+}
+
+const { service } = Astro.props;
+const d = service.data;
+const { Content } = await render(service);
+const site = Astro.site!;
+const url = abs(site, `/serveis/${service.id}/`);
+
+const related = await getEntries(d.related);
+const team = (await getCollection('team', (t) => t.data.services.some((s) => s.id === service.id))).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+const guides = (await getGuides()).filter((g) => g.data.services.some((s) => s.id === service.id)).slice(0, 3);
+
+const WIDGETS = {
+  'force-velocity': ForceVelocity,
+  jump: JumpTrace,
+  asymmetry: AsymmetryBar,
+  'return-to-play': ReturnToPlay,
+  readiness: ReadinessRings,
+} as const;
+const Widget = WIDGETS[d.widget];
+
+const crumbs = [
+  { name: 'Inici', path: '/' },
+  { name: 'Serveis', path: '/serveis/' },
+  { name: d.name, path: `/serveis/${service.id}/` },
+];
+const reserve = `${CTA_NAV.href}?servei=${service.id}#formulari`;
+---
+
+<BaseLayout
+  title={d.metaTitle}
+  description={d.description}
+  image={d.image}
+  imageAlt={d.imageAlt}
+  crumbs={crumbs}
+  schema={[
+    serviceNode(site, {
+      slug: service.id,
+      name: d.h1,
+      description: d.description,
+      serviceType: d.serviceType,
+      audience: d.audiences,
+    }),
+    faqNode(url, d.faqs),
+  ]}
+>
+  <PageHero
+    crumbs={crumbs}
+    eyebrow={d.name}
+    title={d.h1}
+    lead={`${d.summary} Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore.`}
+    image={d.image}
+    imageAlt={d.imageAlt}
+  >
+    <Fragment slot="actions">
+      <Button href={reserve} size="lg" icon="arrowRight">Reserva la primera visita</Button>
+      <Button href={whatsappHref} size="lg" variant="glass" iconStart="whatsapp" rel="noopener" target="_blank">Pregunta per WhatsApp</Button>
+    </Fragment>
+  </PageHero>
+
+  <!-- Què inclou + widget de dades -->
+  <section class="section" aria-labelledby="inclou-title">
+    <div class="container inc">
+      <div>
+        <SectionHeader eyebrow="Què inclou" title={`Tot el que inclou el servei de <em>${d.name.toLowerCase()}.</em>`} id="inclou-title" />
+        <ol class="inc__list" role="list">
+          {
+            d.includes.map((it, i) => (
+              <li class="reveal">
+                <span class="inc__n num">0{i + 1}</span>
+                <div>
+                  <h3 class="inc__title">{it.title}</h3>
+                  <p class="inc__text">{it.text}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+      <aside class="inc__aside" aria-label="Exemple de dades d'aquest servei">
+        <Widget class="reveal" />
+      </aside>
+    </div>
+  </section>
+
+  <!-- Contingut editorial (Markdown) -->
+  <section class="section-tight" aria-label={`Sobre ${d.name.toLowerCase()}`}>
+    <div class="container-narrow prose">
+      <Content />
+    </div>
+  </section>
+
+  <!-- Per a qui + modalitats -->
+  <section class="section" aria-labelledby="mod-title">
+    <div class="container">
+      <SectionHeader eyebrow="Modalitats" title="Com pots <em>contractar-lo.</em>" id="mod-title">
+        <ul class="aud" role="list" aria-label="Per a qui és">
+          {d.audiences.map((a) => <li>{a}</li>)}
+        </ul>
+      </SectionHeader>
+      <ul class="formats" role="list">
+        {
+          d.formats.map((f) => (
+            <li class="fmt reveal">
+              <p class="fmt__dur num">{f.duration}</p>
+              <h3 class="fmt__name">{f.name}</h3>
+              <p class="fmt__detail">{f.detail}</p>
+              <a href={reserve} class="fmt__cta">
+                Demana informació <Icon name="arrowRight" size={16} />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  {
+    team.length > 0 && (
+      <section class="section-tight" aria-labelledby="pro-title">
+        <div class="container">
+          <SectionHeader eyebrow="Equip" title="Qui t'acompanyarà" id="pro-title" />
+          <ul class="pros" role="list">
+            {team.map((p) => (
+              <li>
+                <a href={`/equip-i-centre/#${p.id}`} class="pro">
+                  <span class="pro__photo">
+                    <Media src={p.data.image} alt={p.data.name} sizes="64px" widths={[128]} position="center 30%" />
+                  </span>
+                  <span>
+                    <strong>{p.data.name}</strong>
+                    <span class="pro__role">{p.data.role}</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    guides.length > 0 && (
+      <section class="section-tight" aria-labelledby="guides-title">
+        <div class="container">
+          <SectionHeader eyebrow="Guies" title="Per saber-ne més" id="guides-title" />
+          <ul class="guides" role="list">
+            {guides.map((g) => (
+              <li>
+                <GuideCard guide={g} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+
+  <Faq faqs={d.faqs} title={`Preguntes sobre ${d.name.toLowerCase()}`} group="faq-servei" />
+
+  {
+    related.length > 0 && (
+      <section class="section-tight" aria-labelledby="rel-title">
+        <div class="container">
+          <SectionHeader eyebrow="També et pot interessar" title="Serveis relacionats" id="rel-title" />
+          <ul class="rel" role="list">
+            {related.map((r) => (
+              <li>
+                <a href={`/serveis/${r.id}/`} class="rel__card">
+                  <span class="rel__icon">
+                    <Icon name={r.data.icon as IconName} size={18} />
+                  </span>
+                  <span class="rel__text">
+                    <strong>{r.data.name}</strong>
+                    <span>{r.data.summary}</span>
+                  </span>
+                  <Icon name="arrowUpRight" size={18} />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+
+  <CtaFinal />
+</BaseLayout>
+
+<style>
+  .inc { display: grid; grid-template-columns: 1.2fr 1fr; gap: clamp(2rem, 1rem + 4vw, 5rem); align-items: start; }
+  .inc__list { display: grid; }
+  .inc__list li { display: grid; grid-template-columns: 3rem 1fr; gap: 1rem; padding-block: 1.4rem; border-top: 1px solid var(--line); }
+  .inc__n { font-size: 0.875rem; font-weight: 600; color: var(--fg-3); padding-top: 0.2rem; }
+  .inc__title { font-size: 1.1875rem; letter-spacing: -0.02em; }
+  .inc__text { color: var(--fg-2); margin-top: 0.3rem; }
+  .inc__aside { position: sticky; top: calc(var(--header-h) + 2.5rem); }
+
+  .aud { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .aud li { padding: 0.3rem 0.75rem; border-radius: var(--r-pill); background: var(--surface); border: 1px solid var(--line); font-size: 0.8125rem; font-weight: 500; }
+
+  .formats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+  .fmt {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1.75rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    corner-shape: squircle;
+  }
+  .fmt__dur { font-size: 2rem; font-weight: 650; letter-spacing: -0.04em; line-height: 1.1; margin-bottom: 0.75rem; }
+  .fmt__name { font-size: 1.125rem; }
+  .fmt__detail { color: var(--fg-2); font-size: 0.9375rem; }
+  .fmt__cta { display: inline-flex; gap: 0.35rem; align-items: center; margin-top: auto; padding-top: 1rem; font-size: 0.875rem; font-weight: 600; }
+
+  .pros { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  .pro {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.5rem 1.25rem 0.5rem 0.5rem;
+    border-radius: var(--r-pill);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    transition: box-shadow var(--dur-2);
+  }
+  .pro:hover { box-shadow: var(--shadow-md); }
+  .pro__photo { width: 3rem; height: 3rem; border-radius: 50%; overflow: hidden; flex: none; }
+  .pro strong { display: block; font-size: 0.9375rem; }
+  .pro__role { font-size: 0.8125rem; color: var(--fg-2); }
+
+  .guides { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+
+  .rel { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+  .rel__card {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.25rem 1.5rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    corner-shape: squircle;
+    transition: box-shadow var(--dur-2);
+  }
+  .rel__card:hover { box-shadow: var(--shadow-md); }
+  .rel__icon { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; flex: none; border-radius: 0.8rem; background: var(--fg); color: var(--bg-elevated); }
+  .rel__text { display: grid; flex: 1; }
+  .rel__text span { font-size: 0.875rem; color: var(--fg-2); }
+
+  @media (max-width: 60rem) {
+    .inc, .formats, .guides, .rel { grid-template-columns: 1fr; }
+    .inc__aside { position: static; }
+  }
+</style>

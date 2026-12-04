@@ -1,0 +1,80 @@
+---
+/** Retorn a l'esport per criteris: cada fase s'obre quan la dada ho confirma. */
+import Widget from './Widget.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { RETURN_TO_PLAY } from '@/data/performance';
+
+interface Props {
+  surface?: 'solid' | 'glass';
+  level?: 'h3' | 'h4' | 'p';
+  class?: string;
+}
+const { surface = 'solid', level = 'h3', class: className } = Astro.props;
+const done = RETURN_TO_PLAY.stages.filter((s) => s.status === 'done').length;
+---
+
+<Widget title="Retorn a l'esport" icon="shield" meta={`Setmana ${RETURN_TO_PLAY.week}`} {surface} {level} class={className}>
+  <p class="rtp__case">{RETURN_TO_PLAY.case}</p>
+  <div class="rtp__progress num" aria-hidden="true">
+    <span style={`--p:${(done / RETURN_TO_PLAY.stages.length) * 100}%`}></span>
+    <b>{done}/{RETURN_TO_PLAY.stages.length} criteris</b>
+  </div>
+  <ol class="rtp" role="list">
+    {
+      RETURN_TO_PLAY.stages.map((s) => (
+        <li class:list={['rtp__step', `is-${s.status}`]}>
+          <span class="rtp__node">{s.status === 'done' ? <Icon name="check" size={12} strokeWidth={3} /> : null}</span>
+          <div>
+            <p class="rtp__name">{s.name}</p>
+            <p class="rtp__crit">{s.criterion}</p>
+          </div>
+          <span class="rtp__val num">{s.value}</span>
+        </li>
+      ))
+    }
+  </ol>
+</Widget>
+
+<style>
+  .rtp__case { font-size: 0.875rem; font-weight: 550; margin-bottom: 0.75rem; }
+  .rtp__progress { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem; font-size: 0.75rem; color: var(--fg-2); }
+  .rtp__progress span { flex: 1; height: 6px; border-radius: 3px; background: linear-gradient(to right, var(--data-1) var(--p), var(--accent-soft) var(--p)); }
+  .rtp__progress b { font-weight: 600; }
+  .rtp { display: grid; }
+  .rtp__step {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1.25rem 1fr auto;
+    gap: 0.75rem;
+    align-items: start;
+    padding-block: 0.55rem;
+  }
+  .rtp__step:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    left: calc(0.625rem - 1px);
+    top: 1.7rem;
+    bottom: -0.4rem;
+    width: 2px;
+    background: var(--line-strong);
+  }
+  .rtp__step.is-done:not(:last-child)::before { background: var(--data-1); }
+  .rtp__node {
+    display: grid;
+    place-items: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-top: 0.1rem;
+    border-radius: 50%;
+    border: 2px solid var(--line-strong);
+    background: var(--bg-elevated);
+    color: var(--bg-elevated);
+  }
+  .is-done .rtp__node { background: var(--data-1); border-color: var(--data-1); }
+  .is-current .rtp__node { border-color: var(--data-1); box-shadow: inset 0 0 0 3px var(--bg-elevated), inset 0 0 0 10px var(--data-1); }
+  .rtp__name { font-size: 0.875rem; font-weight: 550; line-height: 1.3; }
+  .rtp__crit { font-size: 0.75rem; color: var(--fg-3); }
+  .is-next .rtp__name { color: var(--fg-3); }
+  .rtp__val { font-size: 0.8125rem; font-weight: 600; white-space: nowrap; }
+  .is-next .rtp__val, .is-current .rtp__val { color: var(--fg-2); font-weight: 500; }
+</style>

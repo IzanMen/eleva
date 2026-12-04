@@ -1,0 +1,95 @@
+---
+/**
+ * "Per a qui és ELEVA": carrusel horitzontal amb scroll-snap natiu
+ * (com les targetes de l'App Store). Sense JS: el dit o el trackpad fan la feina.
+ */
+import SectionHeader from '@/components/ui/SectionHeader.astro';
+import Media from '@/components/ui/Media.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { PROFILES } from '@/data/profiles';
+---
+
+<section class="section profiles" aria-labelledby="profiles-title">
+  <div class="container">
+    <SectionHeader
+      eyebrow="Per a qui és ELEVA"
+      title="Un objectiu diferent. <em>El mateix rigor.</em>"
+      lead="Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."
+      id="profiles-title"
+    />
+  </div>
+
+  <ul class="rail reveal" role="list">
+    {
+      PROFILES.map((p) => (
+        <li class="pc">
+          <a href={`/serveis/${p.service}/`} class="pc__link">
+            <div class="pc__media">
+              <Media src={p.image} alt={p.alt} sizes="(min-width: 960px) 360px, 80vw" widths={[480, 720, 960]} />
+            </div>
+            <div class="pc__body">
+              <p class="pc__label">{p.label}</p>
+              <h3 class="pc__title">{p.title}</h3>
+              <ul class="pc__needs" role="list">
+                {p.needs.map((n) => <li>{n}</li>)}
+              </ul>
+              <span class="pc__cta">
+                {p.cta}
+                <Icon name="arrowRight" size={16} />
+              </span>
+            </div>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  .rail {
+    --inset: max(var(--gutter), (100vw - var(--container)) / 2);
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: min(22.5rem, 80vw);
+    gap: 1rem;
+    padding-inline: var(--inset);
+    padding-bottom: 1rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--inset);
+    scrollbar-width: none;
+  }
+  .rail::-webkit-scrollbar { display: none; }
+
+  .pc { scroll-snap-align: start; }
+  .pc__link {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: var(--surface);
+    border-radius: var(--r-lg);
+    corner-shape: squircle;
+    border: 1px solid var(--line);
+    overflow: hidden;
+    transition: transform var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out);
+  }
+  .pc__link:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+  .pc__media { aspect-ratio: 4 / 3; overflow: hidden; }
+  .pc__media :global(img) { transition: scale var(--dur-3) var(--ease-out); }
+  .pc__link:hover .pc__media :global(img) { scale: 1.04; }
+  .pc__body { display: flex; flex-direction: column; gap: 0.75rem; padding: 1.5rem; flex: 1; }
+  .pc__label { font-size: 0.8125rem; font-weight: 600; color: var(--fg-3); }
+  .pc__title { font-size: 1.3125rem; line-height: 1.2; letter-spacing: -0.025em; }
+  .pc__needs { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 0.5rem; }
+  .pc__needs li {
+    padding: 0.25rem 0.6rem;
+    border-radius: var(--r-pill);
+    background: var(--accent-soft);
+    font-size: 0.75rem;
+    color: var(--fg-2);
+  }
+  .pc__cta { display: inline-flex; align-items: center; gap: 0.4rem; margin-top: auto; font-size: 0.9375rem; font-weight: 600; }
+  .pc__cta :global(svg) { transition: translate var(--dur-2) var(--ease-spring); }
+  .pc__link:hover .pc__cta :global(svg) { translate: 3px 0; }
+</style>

@@ -1,0 +1,54 @@
+---
+/**
+ * Pàgines legals (avís legal, privacitat, cookies). Indexables no aporten res:
+ * noindex + fora del sitemap, però accessibles i enllaçades des del peu.
+ * TODO: textos legals reals revisats per un professional.
+ */
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/layout/Breadcrumbs.astro';
+import { SITE } from '@/config/site';
+
+export const getStaticPaths = (() =>
+  [
+    { slug: 'avis-legal', title: 'Avís legal' },
+    { slug: 'privacitat', title: 'Política de privacitat' },
+    { slug: 'cookies', title: 'Política de cookies' },
+  ].map((p) => ({ params: { legal: p.slug }, props: p }))) satisfies GetStaticPaths;
+
+const { slug, title } = Astro.props;
+const crumbs = [
+  { name: 'Inici', path: '/' },
+  { name: title, path: `/${slug}/` },
+];
+const updated = new Date('2026-12-01');
+---
+
+<BaseLayout title={title} description={`${title} del web de ${SITE.legalName}. Informació sobre les condicions d'ús del lloc web i el tractament de dades personals.`} crumbs={crumbs} noindex>
+  <article class="legal container-narrow">
+    <Breadcrumbs crumbs={crumbs} />
+    <h1 class="h2">{title}</h1>
+    <p class="caption">Última actualització: <time datetime={updated.toISOString()}>{updated.toLocaleDateString('ca-ES')}</time></p>
+    <div class="prose">
+      {
+        slug === 'cookies' && (
+          <p>
+            <strong>Aquest web no utilitza cookies de seguiment ni de tercers.</strong> Lorem ipsum dolor sit amet,
+            consectetur adipiscing elit.
+          </p>
+        )
+      }
+      <h2>Titular</h2>
+      <p>{SITE.legalName} · {SITE.address.street}, {SITE.address.postalCode} {SITE.address.locality} · {SITE.contact.email}</p>
+      <h2>Lorem ipsum</h2>
+      <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
+      <h2>Dolor sit amet</h2>
+      <p>Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .legal { display: grid; gap: 1.25rem; padding-block: calc(var(--header-h) + 4rem) var(--section-y); }
+  .legal .prose { margin-top: 1rem; }
+</style>

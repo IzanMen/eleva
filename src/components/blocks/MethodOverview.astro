@@ -1,0 +1,92 @@
+---
+/** Resum del mètode: cicle visual + les tres fases. */
+import SectionHeader from '@/components/ui/SectionHeader.astro';
+import Button from '@/components/ui/Button.astro';
+import Icon from '@/components/ui/Icon.astro';
+import MethodCycle from '@/components/widgets/MethodCycle.astro';
+import { METHOD } from '@/data/method';
+
+interface Props {
+  showLink?: boolean;
+  title?: string;
+  eyebrow?: string;
+}
+const { showLink = true, title = 'Valorar. Personalitzar. <em>Seguir.</em>', eyebrow = 'Metodologia' } = Astro.props;
+---
+
+<section class="section method" aria-labelledby="method-title">
+  <div class="container">
+    <SectionHeader
+      {eyebrow}
+      {title}
+      lead="Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."
+      id="method-title"
+    >
+      {showLink && <Button href="/metodologia/" variant="ghost" icon="arrowRight">Descobreix la metodologia</Button>}
+    </SectionHeader>
+
+    <div class="method__grid">
+      <div class="method__cycle reveal">
+        <MethodCycle />
+      </div>
+      <ol class="method__steps" role="list">
+        {
+          METHOD.map((m) => (
+            <li class="ms reveal">
+              <div class="ms__head">
+                <span class="ms__n num">{m.n}</span>
+                <span class="ms__icon">
+                  <Icon name={m.icon} size={18} />
+                </span>
+              </div>
+              <p class="ms__name">{m.name}</p>
+              <h3 class="ms__title">{m.title}</h3>
+              <p class="ms__text">{m.text}</p>
+              <ul class="ms__facts" role="list">
+                {m.facts.map((f) => (
+                  <li>
+                    <Icon name="check" size={14} strokeWidth={2.25} />
+                    {f}
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+  .method__grid { display: grid; grid-template-columns: 0.9fr 1.6fr; gap: clamp(2rem, 1rem + 3vw, 4rem); align-items: center; }
+  .method__cycle { padding: 2.5rem; }
+  .method__steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+  .ms {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1.5rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    corner-shape: squircle;
+  }
+  .ms__head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+  .ms__n { font-size: 2.5rem; font-weight: 650; letter-spacing: -0.05em; line-height: 1; color: var(--fg-3); }
+  .ms__icon { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: var(--accent-soft); }
+  .ms__name { font-size: 0.8125rem; font-weight: 600; color: var(--fg-3); }
+  .ms__title { font-size: 1.25rem; letter-spacing: -0.025em; }
+  .ms__text { font-size: 0.9375rem; color: var(--fg-2); line-height: 1.5; }
+  .ms__facts { display: grid; gap: 0.45rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--line); font-size: 0.8125rem; }
+  .ms__facts li { display: flex; gap: 0.5rem; align-items: start; }
+  .ms__facts :global(svg) { margin-top: 0.2rem; flex: none; }
+
+  @media (max-width: 72rem) {
+    .method__grid { grid-template-columns: 1fr; }
+    .method__cycle { max-width: 26rem; margin-inline: auto; width: 100%; }
+  }
+  @media (max-width: 48rem) {
+    .method__steps { grid-template-columns: 1fr; }
+  }
+</style>

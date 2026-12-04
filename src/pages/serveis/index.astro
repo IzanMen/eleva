@@ -1,0 +1,260 @@
+---
+/**
+ * SERVEIS (índex) · Pàgina pilar del clúster de serveis.
+ * Oferta → detall de cada servei → com es relacionen → quin triar → FAQ → CTA.
+ * Cada servei té la seva pàgina pròpia (/serveis/slug/) que hi enllaça de tornada.
+ */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/blocks/PageHero.astro';
+import Faq from '@/components/blocks/Faq.astro';
+import CtaFinal from '@/components/blocks/CtaFinal.astro';
+import SectionHeader from '@/components/ui/SectionHeader.astro';
+import Media from '@/components/ui/Media.astro';
+import Button from '@/components/ui/Button.astro';
+import Icon from '@/components/ui/Icon.astro';
+import type { IconName } from '@/components/ui/icons';
+import { getFaqs, getServices } from '@/lib/content';
+import { faqNode, itemListNode, abs } from '@/lib/schema';
+import { CTA_NAV } from '@/config/nav';
+
+const services = await getServices();
+const bySlug = new Map(services.map((s) => [s.id, s]));
+const faqs = await getFaqs({ topics: ['serveis', 'general'] });
+const site = Astro.site!;
+const url = abs(site, '/serveis/');
+const crumbs = [
+  { name: 'Inici', path: '/' },
+  { name: 'Serveis', path: '/serveis/' },
+];
+
+/** Com es complementen els serveis: diagnosticar → recuperar → rendir. */
+const FLOW = [
+  { stage: 'Diagnosticar', text: 'Saber on ets', slugs: ['valoracio-rendiment'] },
+  { stage: 'Recuperar', text: 'Tornar sense dolor', slugs: ['fisioterapia-esportiva', 'readaptacio-lesions'] },
+  { stage: 'Rendir', text: 'Arribar al dia D', slugs: ['preparacio-fisica', 'entrenament-personal'] },
+];
+
+/** Orientació: situació → servei recomanat. */
+const CHOOSER = [
+  { situation: 'Tinc una competició en menys de 4 mesos', slug: 'preparacio-fisica' },
+  { situation: 'Vull saber el meu nivell real abans de començar', slug: 'valoracio-rendiment' },
+  { situation: 'Tinc dolor o una molèstia que no marxa', slug: 'fisioterapia-esportiva' },
+  { situation: 'M’han donat l’alta mèdica però no estic al 100 %', slug: 'readaptacio-lesions' },
+  { situation: 'Vull entrenar amb algú que em guiï cada sessió', slug: 'entrenament-personal' },
+];
+---
+
+<BaseLayout
+  title="Serveis de rendiment esportiu a Barcelona"
+  description="Valoració i proves de rendiment, preparació física, fisioteràpia esportiva, readaptació de lesions i entrenament personal, coordinats en un sol centre."
+  crumbs={crumbs}
+  pageType="CollectionPage"
+  catalog={services.map((s) => ({ slug: s.id, name: s.data.h1 }))}
+  schema={[
+    itemListNode(url, services.map((s) => ({ name: s.data.h1, url: abs(site, `/serveis/${s.id}/`) }))),
+    faqNode(url, faqs),
+  ]}
+>
+  <PageHero
+    crumbs={crumbs}
+    eyebrow="Serveis"
+    title="Serveis de rendiment esportiu. <em>Un sol equip.</em>"
+    lead="Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam."
+  >
+    <Fragment slot="actions">
+      <Button href={CTA_NAV.href} size="lg" icon="arrowRight">Reserva la primera valoració</Button>
+      <Button href="#triar" size="lg" variant="glass">Quin servei necessito?</Button>
+    </Fragment>
+  </PageHero>
+
+  <!-- Oferta: cada servei amb la seva secció -->
+  <section class="section" aria-labelledby="oferta-title">
+    <div class="container">
+      <h2 id="oferta-title" class="sr-only">Els nostres serveis</h2>
+      <ol class="offer" role="list">
+        {
+          services.map((s, i) => (
+            <li class:list={['offer__item reveal', { 'offer__item--flip': i % 2 }]}>
+              <div class="offer__media">
+                <Media src={s.data.image} alt={s.data.imageAlt} sizes="(min-width: 960px) 620px, 100vw" widths={[480, 800, 1240]} priority={i === 0} />
+              </div>
+              <div class="offer__text">
+                <p class="offer__n num">0{i + 1}</p>
+                <h3 class="offer__title">
+                  <a href={`/serveis/${s.id}/`}>{s.data.h1}</a>
+                </h3>
+                <p class="lead">{s.data.summary}</p>
+                <ul class="offer__includes" role="list">
+                  {s.data.includes.map((inc) => (
+                    <li>
+                      <Icon name="check" size={16} strokeWidth={2.25} />
+                      {inc.title}
+                    </li>
+                  ))}
+                </ul>
+                <Button href={`/serveis/${s.id}/`} variant="secondary" icon="arrowRight">
+                  Més sobre {s.data.name.toLowerCase()}
+                </Button>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- Relació i complementarietat -->
+  <section class="section flow-sec" aria-labelledby="flow-title">
+    <div class="container">
+      <SectionHeader
+        eyebrow="Com encaixen"
+        title="Serveis que es <em>complementen.</em>"
+        lead="Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."
+        id="flow-title"
+      />
+      <ol class="flow" role="list">
+        {
+          FLOW.map((f, i) => (
+            <li class="flow__col reveal">
+              <p class="flow__stage">
+                <span class="num">0{i + 1}</span>
+                {f.stage}
+              </p>
+              <p class="flow__text">{f.text}</p>
+              <ul role="list" class="flow__services">
+                {f.slugs.map((slug) => {
+                  const s = bySlug.get(slug)!;
+                  return (
+                    <li>
+                      <a href={`/serveis/${slug}/`}>
+                        <Icon name={s.data.icon as IconName} size={18} />
+                        {s.data.name}
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- Orientació per escollir -->
+  <section class="section" id="triar" aria-labelledby="triar-title">
+    <div class="container chooser">
+      <SectionHeader
+        eyebrow="Orientació"
+        title="Quin servei <em>necessito?</em>"
+        lead="Tria la frase que més s'assembla a la teva situació. Si dubtes, la primera valoració serveix precisament per decidir-ho junts."
+        id="triar-title"
+      />
+      <ul class="chooser__list" role="list">
+        {
+          CHOOSER.map((c) => {
+            const s = bySlug.get(c.slug)!;
+            return (
+              <li>
+                <a href={`/serveis/${c.slug}/`}>
+                  <span class="chooser__sit">{c.situation}</span>
+                  <span class="chooser__rec">
+                    {s.data.name}
+                    <Icon name="arrowRight" size={16} />
+                  </span>
+                </a>
+              </li>
+            );
+          })
+        }
+      </ul>
+    </div>
+  </section>
+
+  <Faq faqs={faqs} group="faq-serveis" />
+
+  <CtaFinal />
+</BaseLayout>
+
+<style>
+  .offer { display: grid; gap: clamp(3rem, 2rem + 4vw, 6rem); }
+  .offer__item { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(2rem, 1rem + 4vw, 5rem); align-items: center; }
+  .offer__item--flip .offer__media { order: 2; }
+  .offer__media { aspect-ratio: 5 / 4; border-radius: var(--r-xl); corner-shape: squircle; overflow: hidden; }
+  .offer__text { display: grid; gap: 1rem; justify-items: start; }
+  .offer__n { font-size: 0.875rem; font-weight: 600; color: var(--fg-3); }
+  .offer__title { font-size: var(--text-2xl); line-height: 1.1; letter-spacing: var(--tracking-display); }
+  .offer__includes { display: grid; gap: 0.5rem; margin-block: 0.5rem 1rem; }
+  .offer__includes li { display: flex; gap: 0.6rem; align-items: center; font-size: 0.9375rem; }
+
+  .flow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; counter-reset: flow; }
+  .flow__col {
+    position: relative;
+    display: grid;
+    gap: 0.5rem;
+    align-content: start;
+    padding: 1.75rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    corner-shape: squircle;
+  }
+  .flow__col:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    right: -0.85rem;
+    top: 2.25rem;
+    z-index: 1;
+    width: 0.7rem;
+    height: 0.7rem;
+    border-top: 2px solid var(--fg-3);
+    border-right: 2px solid var(--fg-3);
+    rotate: 45deg;
+  }
+  .flow__stage { display: flex; align-items: center; gap: 0.6rem; font-size: 1.25rem; font-weight: 650; letter-spacing: -0.02em; }
+  .flow__stage span { font-size: 0.75rem; color: var(--fg-3); }
+  .flow__text { color: var(--fg-2); font-size: 0.9375rem; }
+  .flow__services { display: grid; gap: 0.5rem; margin-top: 1rem; }
+  .flow__services a {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.8rem 1rem;
+    border-radius: var(--r-sm);
+    background: var(--accent-soft);
+    font-weight: 550;
+    font-size: 0.9375rem;
+    transition: background-color var(--dur-2);
+  }
+  .flow__services a:hover { background: var(--fg); color: var(--bg-elevated); }
+
+  .chooser { display: grid; grid-template-columns: 1fr 1.3fr; gap: clamp(2rem, 1rem + 4vw, 6rem); align-items: start; }
+  .chooser__list {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    corner-shape: squircle;
+    overflow: hidden;
+  }
+  .chooser__list li + li { border-top: 1px solid var(--line); }
+  .chooser__list a {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 1.15rem 1.5rem;
+    transition: background-color var(--dur-2);
+  }
+  .chooser__list a:hover { background: var(--surface-2); }
+  .chooser__sit { font-weight: 500; }
+  .chooser__rec { display: inline-flex; align-items: center; gap: 0.4rem; flex: none; font-size: 0.8125rem; font-weight: 600; color: var(--fg-2); }
+
+  @media (max-width: 60rem) {
+    .offer__item { grid-template-columns: 1fr; }
+    .offer__item--flip .offer__media { order: 0; }
+    .flow { grid-template-columns: 1fr; }
+    .flow__col:not(:last-child)::after { right: auto; left: 2.25rem; top: auto; bottom: -0.85rem; rotate: 135deg; }
+    .chooser { grid-template-columns: 1fr; }
+    .chooser__list a { flex-direction: column; align-items: flex-start; gap: 0.35rem; }
+  }
+</style>

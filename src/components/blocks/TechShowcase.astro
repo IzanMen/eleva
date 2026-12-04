@@ -1,0 +1,66 @@
+---
+/**
+ * Tecnologia i dades (secció fosca). Els gràfics no són decoració:
+ * són exactament el que l'esportista veu al seu informe.
+ */
+import SectionHeader from '@/components/ui/SectionHeader.astro';
+import Button from '@/components/ui/Button.astro';
+import ForceVelocity from '@/components/widgets/ForceVelocity.astro';
+import JumpTrace from '@/components/widgets/JumpTrace.astro';
+import ReadinessRings from '@/components/widgets/ReadinessRings.astro';
+import ProgressBoard from '@/components/widgets/ProgressBoard.astro';
+import VariablesWidget from '@/components/widgets/VariablesWidget.astro';
+import EquipmentList from './EquipmentList.astro';
+
+interface Props {
+  showLink?: boolean;
+  showProgress?: boolean;
+  showVariables?: boolean;
+  id?: string;
+}
+const { showLink = true, showProgress = false, showVariables = true, id } = Astro.props;
+---
+
+<section class="section tech theme-dark" aria-labelledby="tech-title" id={id}>
+  <div class="container">
+    <SectionHeader
+      eyebrow="Tecnologia i dades"
+      title="Les sensacions orienten. <em>Les dades decideixen.</em>"
+      lead="Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."
+      id="tech-title"
+    >
+      {showLink && <Button href="/metodologia/#tecnologia" variant="ghost" icon="arrowRight">Tota la tecnologia</Button>}
+    </SectionHeader>
+
+    <div class="tech__grid">
+      <JumpTrace class="tech__jump reveal" />
+      <ForceVelocity class="tech__fv reveal" />
+      <ReadinessRings class="tech__rings reveal" />
+      {showVariables && <VariablesWidget class="tech__vars reveal" />}
+      {showProgress && <ProgressBoard class="tech__progress reveal" />}
+    </div>
+
+    <EquipmentList class="tech__equip" />
+  </div>
+</section>
+
+<style>
+  .tech { border-radius: var(--r-xl); corner-shape: squircle; margin-inline: clamp(0rem, -1rem + 2vw, 1rem); }
+  .tech__grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 1rem;
+  }
+  .tech__grid > :global(.tech__jump) { grid-column: span 7; }
+  .tech__grid > :global(.tech__fv) { grid-column: span 5; }
+  .tech__grid > :global(.tech__rings) { grid-column: span 5; }
+  .tech__grid > :global(.tech__vars) { grid-column: span 7; }
+  .tech__grid > :global(.tech__progress) { grid-column: span 7; }
+
+  .tech :global(.tech__equip) { margin-top: clamp(3rem, 2rem + 3vw, 5rem); }
+
+  @media (max-width: 64rem) {
+    .tech__grid { grid-template-columns: 1fr; }
+    .tech__grid > :global(.widget) { grid-column: 1 / -1; }
+  }
+</style>

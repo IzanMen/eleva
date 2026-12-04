@@ -1,0 +1,145 @@
+---
+/** CONTACTE · NAP complet, formulari general, mapa, horaris, accés i xarxes. */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/blocks/PageHero.astro';
+import ContactForm from '@/components/blocks/ContactForm.astro';
+import LocationBlock from '@/components/blocks/LocationBlock.astro';
+import SectionHeader from '@/components/ui/SectionHeader.astro';
+import Icon from '@/components/ui/Icon.astro';
+import type { IconName } from '@/components/ui/icons';
+import { SITE, telHref, mailHref, whatsappHref } from '@/config/site';
+
+const crumbs = [
+  { name: 'Inici', path: '/' },
+  { name: 'Contacte', path: '/contacte/' },
+];
+const socials = (Object.entries(SITE.social) as [IconName, string][]).filter(([, u]) => u);
+const CHANNELS = [
+  { icon: 'phone', label: 'Telèfon', value: SITE.contact.phoneDisplay, href: telHref, ext: false },
+  { icon: 'whatsapp', label: 'WhatsApp', value: 'Escriu-nos', href: whatsappHref, ext: true },
+  { icon: 'mail', label: 'Correu', value: SITE.contact.email, href: mailHref, ext: false },
+] as const;
+---
+
+<BaseLayout
+  title={`Contacte i com arribar a ${SITE.name}`}
+  description={`Contacta amb ${SITE.name}, centre de rendiment esportiu a ${SITE.address.locality}: telèfon, WhatsApp, correu, horaris, ubicació i indicacions per arribar-hi.`}
+  crumbs={crumbs}
+  pageType="ContactPage"
+>
+  <PageHero
+    crumbs={crumbs}
+    eyebrow="Contacte"
+    title="Parlem del teu <em>proper objectiu.</em>"
+    lead="Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."
+  />
+
+  <section class="section-tight" aria-label="Canals de contacte">
+    <div class="container channels">
+      <ul class="ch" role="list">
+        {
+          CHANNELS.map((c) => (
+            <li>
+              <a href={c.href} class="ch__card" {...(c.ext ? { rel: 'noopener', target: '_blank' } : {})}>
+                <span class="ch__icon">
+                  <Icon name={c.icon} size={22} />
+                </span>
+                <span class="ch__label">{c.label}</span>
+                <span class="ch__value">{c.value}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="hours">
+        <h2 class="hours__title"><Icon name="clock" size={18} /> Horari d'atenció</h2>
+        <dl>
+          {SITE.hoursDisplay.map((h) => <div><dt>{h.label}</dt><dd class="num">{h.value}</dd></div>)}
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="form-title">
+    <div class="container form-wrap">
+      <SectionHeader
+        eyebrow="Consultes generals"
+        title="Escriu-nos. <em>Et responem aviat.</em>"
+        lead="Per reservar una valoració, fes servir el formulari de primera visita: és més ràpid."
+        id="form-title"
+      >
+        <a class="link" href="/primera-visita/">Anar a primera visita <Icon name="arrowRight" size={16} /></a>
+      </SectionHeader>
+      <div class="form-card">
+        <ContactForm />
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight" aria-labelledby="loc-title" id="ubicacio">
+    <div class="container">
+      <SectionHeader eyebrow="Ubicació" title="Com arribar <em>al centre.</em>" id="loc-title" />
+      <LocationBlock headingLevel="h3" title="Accés i aparcament" />
+    </div>
+  </section>
+
+  {
+    socials.length > 0 && (
+      <section class="section" aria-labelledby="social-title">
+        <div class="container">
+          <SectionHeader eyebrow="Xarxes socials" title="Segueix el dia a dia <em>d'ELEVA.</em>" id="social-title" />
+          <ul class="social" role="list">
+            {socials.map(([name, url]) => (
+              <li>
+                <a href={url} rel="noopener me" target="_blank" class="social__card">
+                  <Icon name={name} size={22} />
+                  <span>{name.charAt(0).toUpperCase() + name.slice(1)}</span>
+                  <Icon name="arrowUpRight" size={16} />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+</BaseLayout>
+
+<style>
+  .channels { display: grid; grid-template-columns: 2fr 1fr; gap: 1rem; }
+  .ch { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+  .ch__card {
+    display: grid;
+    gap: 0.25rem;
+    height: 100%;
+    padding: 1.5rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    corner-shape: squircle;
+    transition: box-shadow var(--dur-2), transform var(--dur-2) var(--ease-out);
+  }
+  .ch__card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+  .ch__icon { display: grid; place-items: center; width: 3rem; height: 3rem; margin-bottom: 1.5rem; border-radius: 1rem; background: var(--fg); color: var(--bg-elevated); }
+  .ch__label { font-size: 0.8125rem; color: var(--fg-2); }
+  .ch__value { font-size: 1.0625rem; font-weight: 600; overflow-wrap: anywhere; }
+
+  .hours { padding: 1.5rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); corner-shape: squircle; }
+  .hours__title { display: flex; align-items: center; gap: 0.5rem; font-size: 1rem; margin-bottom: 1rem; }
+  .hours dl { display: grid; gap: 0.6rem; }
+  .hours div { display: flex; justify-content: space-between; gap: 1rem; font-size: 0.9375rem; }
+  .hours dt { color: var(--fg-2); }
+  .hours dd { font-weight: 600; }
+
+  .form-wrap { display: grid; grid-template-columns: 1fr 1.25fr; gap: clamp(2rem, 1rem + 4vw, 6rem); align-items: start; }
+  .form-card { padding: clamp(1.5rem, 1rem + 2vw, 2.5rem); background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-xl); corner-shape: squircle; }
+  .link { display: inline-flex; align-items: center; gap: 0.35rem; font-weight: 600; }
+
+  .social { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  .social__card { display: flex; align-items: center; gap: 0.75rem; padding: 1rem 1.25rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-pill); font-weight: 600; }
+
+  @media (max-width: 60rem) {
+    .channels, .form-wrap { grid-template-columns: 1fr; }
+    .ch { grid-template-columns: 1fr; }
+  }
+</style>

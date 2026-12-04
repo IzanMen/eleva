@@ -1,0 +1,57 @@
+[
+  {
+    "id": "jordi-ferrer",
+    "name": "Jordi Ferrer",
+    "role": "Director i preparador físic",
+    "image": "../assets/images/team-01.jpg",
+    "order": 1,
+    "credentials": ["Grau en CAFE", "Màster en Alt Rendiment Esportiu", "CSCS"],
+    "specialties": ["Preparació física", "Periodització", "Entrenament basat en la velocitat"],
+    "bio": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+    "services": ["preparacio-fisica", "valoracio-rendiment"]
+  },
+  {
+    "id": "laia-vidal",
+    "name": "Laia Vidal",
+    "role": "Fisioterapeuta esportiva",
+    "image": "../assets/images/team-02.jpg",
+    "order": 2,
+    "credentials": ["Grau en Fisioteràpia", "Màster en Fisioteràpia Esportiva"],
+    "specialties": ["Fisioteràpia esportiva", "Prevenció de lesions", "Teràpia manual"],
+    "bio": "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+    "services": ["fisioterapia-esportiva", "readaptacio-lesions"]
+  },
+  {
+    "id": "marc-soler",
+    "name": "Marc Soler",
+    "role": "Readaptador esportiu",
+    "image": "../assets/images/team-03.jpg",
+    "order": 3,
+    "credentials": ["Grau en CAFE", "Màster en Readaptació de Lesions"],
+    "specialties": ["Readaptació de lesions", "Retorn a l'esport", "Força excèntrica"],
+    "bio": "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.",
+    "services": ["readaptacio-lesions", "preparacio-fisica"]
+  },
+  {
+    "id": "nuria-camps",
+    "name": "Núria Camps",
+    "role": "Científica de l'esport",
+    "image": "../assets/images/team-04.jpg",
+    "order": 4,
+    "credentials": ["Doctora en Ciències de l'Esport", "Especialista en biomecànica"],
+    "specialties": ["Valoració funcional", "Biomecànica", "Anàlisi de dades"],
+    "bio": "Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
+    "services": ["valoracio-rendiment"]
+  },
+  {
+    "id": "pau-riera",
+    "name": "Pau Riera",
+    "role": "Entrenador personal",
+    "image": "../assets/images/team-05.jpg",
+    "order": 5,
+    "credentials": ["TSEAS", "Grau en CAFE"],
+    "specialties": ["Entrenament personal", "Running", "Força funcional"],
+    "bio": "Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium.",
+    "services": ["entrenament-personal"]
+  }
+]

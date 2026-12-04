@@ -1,0 +1,144 @@
+---
+/**
+ * Ubicació, accés i aparcament. El "mapa" és una il·lustració SVG estàtica
+ * (0 KB de JS, 0 cookies de tercers): Google Maps només s'obre en fer clic.
+ * Així no cal bàner de cookies i la pàgina no perd rendiment.
+ */
+import Icon from '@/components/ui/Icon.astro';
+import Logo from '@/components/ui/Logo.astro';
+import Button from '@/components/ui/Button.astro';
+import { SITE, fullAddress } from '@/config/site';
+
+interface Props {
+  headingLevel?: 'h2' | 'h3';
+  title?: string;
+}
+const { headingLevel = 'h2', title = 'Com arribar-hi' } = Astro.props;
+const H = headingLevel;
+
+// TODO: accessos reals.
+const ACCESS = [
+  { icon: 'train', title: 'Transport públic', text: 'Metro L0 · Parada Lorem (3 min a peu). Bus 00, 00.' },
+  { icon: 'car', title: 'Aparcament', text: 'Pàrquing públic a 100 m. Zona blava al carrer.' },
+  { icon: 'shield', title: 'Accessibilitat', text: 'Accés sense graons i ascensor fins a totes les zones.' },
+] as const;
+---
+
+<div class="loc">
+  <a class="loc__map" href={SITE.mapsUrl} rel="noopener" target="_blank" aria-label={`Obrir ${fullAddress} a Google Maps`}>
+    <svg viewBox="0 0 600 420" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
+      <rect width="600" height="420" class="m-bg"></rect>
+      <g class="m-blocks">
+        {
+          Array.from({ length: 7 }, (_, r) =>
+            Array.from({ length: 9 }, (_, c) => (
+              <rect x={c * 72 - 20 + (r % 2) * 18} y={r * 66 - 20} width="58" height="52" rx="6" />
+            )),
+          )
+        }
+      </g>
+      <path class="m-avenue" d="M-20 300 L620 140"></path>
+      <path class="m-avenue m-avenue--2" d="M140 -20 L250 440"></path>
+      <circle cx="300" cy="210" r="70" class="m-halo"></circle>
+    </svg>
+    <span class="loc__pin">
+      <Logo variant="mark" />
+    </span>
+    <span class="loc__open glass">
+      <Icon name="pin" size={16} />
+      Obrir a Google Maps
+    </span>
+  </a>
+
+  <div class="loc__info">
+    <H class="loc__title">{title}</H>
+    <address class="loc__addr">
+      <strong>{SITE.name}</strong><br />
+      {SITE.address.street}<br />
+      {SITE.address.postalCode} {SITE.address.locality}
+    </address>
+    <ul class="loc__access" role="list">
+      {
+        ACCESS.map((a) => (
+          <li>
+            <span class="loc__ico">
+              <Icon name={a.icon} size={18} />
+            </span>
+            <div>
+              <p class="loc__h">{a.title}</p>
+              <p class="loc__t">{a.text}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+    <Button href={SITE.mapsUrl} variant="secondary" icon="arrowUpRight" rel="noopener" target="_blank">Com arribar</Button>
+  </div>
+</div>
+
+<style>
+  .loc { display: grid; grid-template-columns: 1.3fr 1fr; gap: 1rem; }
+  .loc__map {
+    position: relative;
+    min-height: 24rem;
+    border-radius: var(--r-xl);
+    corner-shape: squircle;
+    overflow: hidden;
+    background: var(--gray-150);
+  }
+  .loc__map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .m-bg { fill: var(--gray-150); }
+  .m-blocks rect { fill: var(--gray-0); opacity: 0.75; }
+  .m-avenue { stroke: var(--gray-0); stroke-width: 22; fill: none; }
+  .m-avenue--2 { stroke-width: 14; }
+  .m-halo { fill: var(--gray-1000); opacity: 0.06; }
+  .loc__pin {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    translate: -50% -100%;
+    display: grid;
+    place-items: center;
+    padding: 0.5rem;
+    border-radius: 1rem 1rem 1rem 0.25rem;
+    rotate: -45deg;
+    background: var(--fg);
+    box-shadow: var(--shadow-lg);
+  }
+  .loc__pin :global(.logo) { rotate: 45deg; --logo-ink: var(--fg); color: var(--bg-elevated); }
+  .loc__open {
+    position: absolute;
+    left: 1rem;
+    bottom: 1rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.55rem 0.9rem;
+    border-radius: var(--r-pill);
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+  .loc__info {
+    display: grid;
+    gap: 1.25rem;
+    align-content: start;
+    justify-items: start;
+    padding: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-xl);
+    corner-shape: squircle;
+  }
+  .loc__title { font-size: var(--text-xl); }
+  .loc__addr { font-style: normal; color: var(--fg-2); line-height: 1.6; }
+  .loc__addr strong { color: var(--fg); }
+  .loc__access { display: grid; gap: 1rem; }
+  .loc__access li { display: flex; gap: 0.85rem; }
+  .loc__ico { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; flex: none; border-radius: 50%; background: var(--accent-soft); }
+  .loc__h { font-weight: 600; font-size: 0.9375rem; }
+  .loc__t { font-size: 0.875rem; color: var(--fg-2); }
+  @media (max-width: 60rem) {
+    .loc { grid-template-columns: 1fr; }
+    .loc__map { min-height: 18rem; }
+  }
+</style>

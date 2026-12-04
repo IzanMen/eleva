@@ -1,0 +1,93 @@
+---
+/** Com començar: quatre passos en una línia de progrés tipus "seguiment d'enviament". */
+import SectionHeader from '@/components/ui/SectionHeader.astro';
+import Button from '@/components/ui/Button.astro';
+import { START_STEPS } from '@/data/method';
+import { CTA_NAV } from '@/config/nav';
+
+interface Props {
+  showCta?: boolean;
+  title?: string;
+}
+const { showCta = true, title = 'Començar és <em>qüestió de minuts.</em>' } = Astro.props;
+---
+
+<section class="section start" aria-labelledby="start-title">
+  <div class="container">
+    <SectionHeader
+      eyebrow="Com començar"
+      {title}
+      lead="Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore."
+      id="start-title"
+      align="center"
+    />
+    <ol class="steps" role="list">
+      {
+        START_STEPS.map((s) => (
+          <li class="step reveal">
+            <span class="step__node num">{s.n}</span>
+            <p class="step__time num">{s.time}</p>
+            <h3 class="step__title">{s.title}</h3>
+            <p class="step__text">{s.text}</p>
+          </li>
+        ))
+      }
+    </ol>
+    {
+      showCta && (
+        <div class="start__cta">
+          <Button href={CTA_NAV.href} size="lg" icon="arrowRight">
+            Comença pel pas 01
+          </Button>
+        </div>
+      )
+    }
+  </div>
+</section>
+
+<style>
+  .steps { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; }
+  .steps::before {
+    content: '';
+    position: absolute;
+    top: 1.5rem;
+    left: 12.5%;
+    right: 12.5%;
+    height: 2px;
+    background: repeating-linear-gradient(to right, var(--line-strong) 0 6px, transparent 6px 12px);
+  }
+  .step { position: relative; display: grid; justify-items: center; gap: 0.4rem; text-align: center; }
+  .step__node {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    margin-bottom: 1rem;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    box-shadow: 0 0 0 6px var(--bg);
+    font-size: 0.875rem;
+    font-weight: 650;
+  }
+  .step:first-child .step__node { background: var(--fg); color: var(--bg-elevated); border-color: var(--fg); }
+  .step__time {
+    padding: 0.15rem 0.55rem;
+    border-radius: var(--r-pill);
+    background: var(--accent-soft);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--fg-2);
+  }
+  .step__title { font-size: 1.125rem; letter-spacing: -0.02em; }
+  .step__text { font-size: 0.9375rem; color: var(--fg-2); max-width: 15rem; }
+  .start__cta { display: flex; justify-content: center; margin-top: 3rem; }
+
+  @media (max-width: 48rem) {
+    .steps { grid-template-columns: 1fr; gap: 0; }
+    .steps::before { top: 1.5rem; bottom: 1.5rem; left: 1.5rem; right: auto; width: 2px; height: auto; background: repeating-linear-gradient(to bottom, var(--line-strong) 0 6px, transparent 6px 12px); }
+    .step { grid-template-columns: 3rem 1fr; justify-items: start; text-align: left; column-gap: 1.25rem; padding-bottom: 2rem; }
+    .step__node { grid-row: span 3; margin: 0; }
+    .step__time { justify-self: start; }
+  }
+</style>

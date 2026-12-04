@@ -1,0 +1,30 @@
+---
+/** Ruta de navegació visible. Mateixes dades que el BreadcrumbList del JSON-LD. */
+import type { Crumb } from '@/lib/schema';
+
+interface Props {
+  crumbs: Crumb[];
+}
+const { crumbs } = Astro.props;
+---
+
+<nav class="bc" aria-label="Ruta de navegació">
+  <ol role="list">
+    {
+      crumbs.map((c, i) => (
+        <li>
+          {i < crumbs.length - 1 ? <a href={c.path}>{c.name}</a> : <span aria-current="page">{c.name}</span>}
+        </li>
+      ))
+    }
+  </ol>
+</nav>
+
+<style>
+  ol { display: flex; flex-wrap: wrap; gap: 0.35rem; font-size: 0.8125rem; color: var(--fg-3); }
+  li { display: flex; align-items: center; gap: 0.35rem; }
+  li + li::before { content: '/'; opacity: 0.6; }
+  a { color: var(--fg-2); transition: color var(--dur-1); }
+  a:hover { color: var(--fg); }
+  [aria-current] { color: var(--fg); font-weight: 500; }
+</style>

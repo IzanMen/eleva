@@ -1,0 +1,81 @@
+---
+/**
+ * Corba força–temps d'un salt CMJ en plataforma de força, amb les fases
+ * anotades (descàrrega, frenada, propulsió, vol, aterratge) i les mètriques
+ * que se'n deriven.
+ */
+import Widget from './Widget.astro';
+import { cmj, cmjTrace } from '@/data/performance';
+import { areaPath, decimate, linePath, scale } from '@/lib/chart';
+import { num } from '@/lib/format';
+
+interface Props {
+  surface?: 'solid' | 'glass';
+  level?: 'h3' | 'h4' | 'p';
+  class?: string;
+  compact?: boolean;
+}
+const { surface = 'solid', level = 'h3', class: className, compact = false } = Astro.props;
+
+const W = 480;
+const H = compact ? 180 : 224;
+const P = { l: 8, r: 8, t: 14, b: 34 };
+const tMax = cmjTrace.at(-1)!.t;
+const fMax = 3400;
+const x = scale(0, tMax, P.l, W - P.r);
+const y = scale(0, fMax, H - P.b, P.t);
+
+const pts = decimate(cmjTrace, 2).map((p) => [x(p.t), y(Math.min(p.f, fMax))] as [number, number]);
+const line = linePath(pts);
+const area = areaPath(line, pts[0][0], pts.at(-1)![0], H - P.b);
+const bw = y(cmj.bodyWeightN);
+
+const { onset, takeoff, landing } = cmj.phases;
+const bands = [
+  { from: onset, to: 0.62, label: 'Descàrrega' },
+  { from: 0.62, to: 0.8, label: 'Frenada' },
+  { from: 0.8, to: takeoff, label: 'Propulsió' },
+  { from: takeoff, to: landing, label: 'Vol' },
+  { from: landing, to: 1.95, label: 'Aterratge' },
+];
+---
+
+<Widget title="Salt amb contramoviment (CMJ)" icon="layers" meta="Plataforma 1.000 Hz" {surface} {level} class={className}>
+  <svg class="chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Corba força-temps d'un salt CMJ: alçada ${num(cmj.heightCm, 1)} cm, temps de vol ${num(cmj.flightTime * 1000)} ms, pic de força ${num(cmj.peakForce)} N.`}>
+    {
+      bands.map((b, i) => (
+        <>
+          <rect class:list={['band', { 'band--alt': i % 2 }]} x={x(b.from)} y={P.t} width={x(b.to) - x(b.from)} height={H - P.b - P.t} />
+          <text class="band-label" x={(x(b.from) + x(b.to)) / 2} y={H - (i % 2 ? 6 : 20)} text-anchor="middle">{b.label}</text>
+        </>
+      ))
+    }
+    <path class="bw" d={linePath([[P.l, bw], [W - P.r, bw]])}></path>
+    <text class="bw-label" x={P.l + 2} y={bw - 5}>Pes corporal · {num(cmj.bodyWeightN)} N</text>
+    <path class="area" d={area}></path>
+    <path class="trace draw" d={line} pathLength="1"></path>
+    <path class="flight" d={linePath([[x(takeoff), y(fMax * 0.55)], [x(landing), y(fMax * 0.55)]])}></path>
+    <text class="flight-label num" x={(x(takeoff) + x(landing)) / 2} y={y(fMax * 0.55) - 6} text-anchor="middle">{num(cmj.flightTime * 1000)} ms</text>
+  </svg>
+
+  <dl class="metrics num">
+    <div><dt>Alçada</dt><dd>{num(cmj.heightCm, 1)}<small> cm</small></dd></div>
+    <div><dt>Pic de força</dt><dd>{num(cmj.peakForce)}<small> N</small></dd></div>
+    <div><dt>RSI mod.</dt><dd>{num(cmj.rsiMod, 2)}</dd></div>
+    {!compact && <div><dt>Força relativa</dt><dd>{num(cmj.peakForce / cmj.bodyWeightN, 2)}<small> × PC</small></dd></div>}
+  </dl>
+</Widget>
+
+<style>
+  .chart { width: 100%; height: auto; overflow: visible; }
+  .band { fill: transparent; }
+  .band--alt { fill: var(--data-grid); opacity: 0.55; }
+  .band-label { font-size: 9.5px; fill: var(--fg-3); }
+  .bw { stroke: var(--data-2); stroke-dasharray: 3 4; }
+  .bw-label { font-size: 9.5px; fill: var(--fg-3); }
+  .area { fill: var(--data-1); opacity: 0.08; }
+  .trace { fill: none; stroke: var(--data-1); stroke-width: 2; stroke-linejoin: round; }
+  .flight { stroke: var(--fg-2); stroke-width: 1; marker-start: none; }
+  .flight-label { font-size: 10px; font-weight: 600; fill: var(--fg); }
+
+</style>

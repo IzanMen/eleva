@@ -1,0 +1,77 @@
+---
+/**
+ * Barra de pestanyes inferior (només mòbil): la sensació d'app.
+ * La reserva sempre és a un toc del polze.
+ */
+import Icon from '@/components/ui/Icon.astro';
+import { TAB_NAV, CTA_NAV, isActive } from '@/config/nav';
+
+const path = Astro.url.pathname;
+---
+
+<nav class="tabbar" aria-label="Accés ràpid">
+  <ul role="list">
+    {
+      TAB_NAV.map((item) => (
+        <li>
+          <a href={item.href} aria-current={isActive(item.href, path) ? 'page' : undefined}>
+            <Icon name={item.icon} size={22} />
+            <span>{item.short}</span>
+          </a>
+        </li>
+      ))
+    }
+    <li>
+      <a href={CTA_NAV.href} class="tabbar__cta" aria-current={isActive(CTA_NAV.href, path) ? 'page' : undefined}>
+        <Icon name="calendar" size={22} />
+        <span>Reserva</span>
+      </a>
+    </li>
+  </ul>
+</nav>
+
+<style>
+  .tabbar { display: none; }
+
+  @media (max-width: 60rem) {
+    :global(:root) { --tabbar-h: calc(4.25rem + env(safe-area-inset-bottom)); }
+    .tabbar {
+      display: block;
+      position: fixed;
+      inset: auto 0 0;
+      z-index: 40;
+      padding: 0.4rem 0.5rem max(0.5rem, env(safe-area-inset-bottom));
+      background: var(--glass-strong);
+      -webkit-backdrop-filter: var(--blur);
+      backdrop-filter: var(--blur);
+      border-top: 1px solid var(--line);
+    }
+    ul {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      max-width: 32rem;
+      margin-inline: auto;
+    }
+    a {
+      display: grid;
+      justify-items: center;
+      gap: 0.15rem;
+      padding: 0.3rem 0;
+      font-size: 0.6875rem;
+      font-weight: 500;
+      letter-spacing: 0;
+      color: var(--fg-3);
+      -webkit-tap-highlight-color: transparent;
+    }
+    a[aria-current='page'] { color: var(--fg); }
+    .tabbar__cta { color: var(--fg); }
+    .tabbar__cta :global(svg) {
+      box-sizing: content-box;
+      padding: 0.3rem;
+      margin-block: -0.3rem;
+      border-radius: 0.6rem;
+      background: var(--accent);
+      color: var(--accent-fg);
+    }
+  }
+</style>

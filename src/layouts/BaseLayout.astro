@@ -1,0 +1,75 @@
+---
+/**
+ * Layout únic del web. Ordre del <head> pensat per al rendiment:
+ * 1) charset i viewport, 2) font precarregada, 3) CSS crític (inline),
+ * 4) SEO, 5) icones i manifest, 6) regles d'especulació.
+ */
+import { Font } from 'astro:assets';
+import '@/styles/global.css';
+import Seo, { type SeoProps } from '@/components/seo/Seo.astro';
+import Header from '@/components/layout/Header.astro';
+import Footer from '@/components/layout/Footer.astro';
+import TabBar from '@/components/layout/TabBar.astro';
+import { SITE } from '@/config/site';
+
+type Props = SeoProps & {
+  /** Classe al <body> (p. ex. per a pàgines amb capçalera fosca). */
+  bodyClass?: string;
+};
+
+const { bodyClass, ...seo } = Astro.props;
+
+/**
+ * Speculation Rules: el navegador pre-renderitza la pàgina en què l'usuari
+ * està a punt de fer clic (hover/touchstart). Navegació instantània, 0 KB de JS.
+ */
+const speculation = JSON.stringify({
+  prerender: [{ where: { and: [{ href_matches: '/*' }, { not: { href_matches: '/*.xml' } }] }, eagerness: 'moderate' }],
+});
+---
+
+<!doctype html>
+<html lang={SITE.locale} dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <Font cssVariable="--font-inter" preload />
+    <Seo {...seo} />
+    <meta name="theme-color" content="#f2f2f4" />
+    <meta name="color-scheme" content="light" />
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="apple-mobile-web-app-title" content={SITE.name} />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <script type="speculationrules" set:html={speculation} is:inline />
+  </head>
+  <body class={bodyClass}>
+    <a class="skip" href="#contingut">Salta al contingut</a>
+    <Header />
+    <main id="contingut" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+    <TabBar />
+  </body>
+</html>
+
+<style>
+  .skip {
+    position: fixed;
+    top: 0.75rem;
+    left: 0.75rem;
+    z-index: 100;
+    padding: 0.6rem 1rem;
+    border-radius: var(--r-pill);
+    background: var(--fg);
+    color: var(--bg);
+    font-weight: 600;
+    translate: 0 -200%;
+    transition: translate var(--dur-2) var(--ease-out);
+  }
+  .skip:focus { translate: 0 0; }
+  main:focus { outline: none; }
+</style>

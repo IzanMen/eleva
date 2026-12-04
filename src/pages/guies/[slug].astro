@@ -1,0 +1,200 @@
+---
+/**
+ * Article de guia. E-E-A-T: autor real amb credencials (Person @id),
+ * dates de publicació i actualització visibles, índex de continguts amb
+ * ancoratges (possibles "salta a" a Google), i enllaç als serveis del tema.
+ */
+import type { GetStaticPaths } from 'astro';
+import { getEntry, getEntries, render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/layout/Breadcrumbs.astro';
+import CtaFinal from '@/components/blocks/CtaFinal.astro';
+import GuideCard from '@/components/blocks/GuideCard.astro';
+import SectionHeader from '@/components/ui/SectionHeader.astro';
+import Media from '@/components/ui/Media.astro';
+import Icon from '@/components/ui/Icon.astro';
+import type { IconName } from '@/components/ui/icons';
+import { articleNode, abs } from '@/lib/schema';
+import { formatDate, readingTime } from '@/lib/format';
+import { getGuides } from '@/lib/content';
+import { getImage } from 'astro:assets';
+
+export const getStaticPaths = (async () => {
+  const guides = await getGuides();
+  return guides.map((guide) => ({ params: { slug: guide.id }, props: { guide } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  guide: CollectionEntry<'guides'>;
+}
+const { guide } = Astro.props;
+const d = guide.data;
+const { Content, headings } = await render(guide);
+const author = (await getEntry(d.author))!;
+const services = await getEntries(d.services);
+const more = (await getGuides()).filter((g) => g.id !== guide.id).slice(0, 2);
+const { words, minutes } = readingTime(guide.body ?? '');
+const toc = headings.filter((h) => h.depth === 2);
+
+const site = Astro.site!;
+const url = abs(site, `/guies/${guide.id}/`);
+const ogImg = await getImage({ src: d.image, width: 1200, height: 630, format: 'jpg', layout: 'none' });
+const crumbs = [
+  { name: 'Inici', path: '/' },
+  { name: 'Guies', path: '/guies/' },
+  { name: d.title, path: `/guies/${guide.id}/` },
+];
+---
+
+<BaseLayout
+  title={d.metaTitle}
+  description={d.description}
+  image={d.image}
+  imageAlt={d.imageAlt}
+  ogType="article"
+  crumbs={crumbs}
+  article={{ published: d.published, modified: d.updated, section: d.category }}
+  schema={[
+    articleNode(site, {
+      url,
+      title: d.title,
+      description: d.description,
+      image: abs(site, ogImg.src),
+      published: d.published,
+      modified: d.updated,
+      authorSlug: author.id,
+      section: d.category,
+      words,
+    }),
+  ]}
+>
+  <article class="art">
+    <header class="art__head container-narrow">
+      <Breadcrumbs crumbs={crumbs} />
+      <p class="art__cat">{d.category} · <span class="num">{minutes} min de lectura</span></p>
+      <h1 class="art__title">{d.title}</h1>
+      <p class="lead">{d.description}</p>
+      <div class="art__byline">
+        <a href={`/equip-i-centre/#${author.id}`} class="art__author" rel="author">
+          <span class="art__avatar">
+            <Media src={author.data.image} alt="" sizes="48px" widths={[96]} position="center 30%" />
+          </span>
+          <span>
+            <strong>{author.data.name}</strong>
+            <span>{author.data.role}</span>
+          </span>
+        </a>
+        <p class="art__dates">
+          Publicat el <time datetime={d.published.toISOString()}>{formatDate(d.published)}</time>
+          {
+            d.updated && (
+              <>
+                <br />
+                Actualitzat el <time datetime={d.updated.toISOString()}>{formatDate(d.updated)}</time>
+              </>
+            )
+          }
+        </p>
+      </div>
+    </header>
+
+    <div class="container art__media">
+      <Media src={d.image} alt={d.imageAlt} priority sizes="(min-width: 1280px) 1280px, calc(100vw - 2rem)" />
+    </div>
+
+    <div class="container art__layout">
+      {
+        toc.length > 2 && (
+          <nav class="toc" aria-labelledby="toc-title">
+            <p id="toc-title" class="toc__title">En aquesta guia</p>
+            <ol role="list">
+              {toc.map((h) => (
+                <li>
+                  <a href={`#${h.slug}`}>{h.text}</a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        )
+      }
+      <div class="prose art__body">
+        <Content />
+      </div>
+      {
+        services.length > 0 && (
+          <aside class="art__aside" aria-labelledby="aside-title">
+            <p id="aside-title" class="toc__title">Serveis relacionats</p>
+            <ul role="list">
+              {services.map((s) => (
+                <li>
+                  <a href={`/serveis/${s.id}/`} class="svc">
+                    <Icon name={s.data.icon as IconName} size={18} />
+                    {s.data.name}
+                    <Icon name="arrowRight" size={16} class="svc__go" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </aside>
+        )
+      }
+    </div>
+  </article>
+
+  {
+    more.length > 0 && (
+      <section class="section-tight" aria-labelledby="more-title">
+        <div class="container">
+          <SectionHeader eyebrow="Continua llegint" title="Altres guies" id="more-title" />
+          <ul class="more" role="list">
+            {more.map((g) => (
+              <li>
+                <GuideCard guide={g} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+
+  <CtaFinal />
+</BaseLayout>
+
+<style>
+  .art { padding-top: calc(var(--header-h) + clamp(2.5rem, 1.5rem + 4vw, 5rem)); }
+  .art__head { display: grid; gap: 1.25rem; }
+  .art__cat { font-size: 0.875rem; font-weight: 600; color: var(--fg-3); margin-top: 1rem; }
+  .art__title { font-size: var(--text-3xl); line-height: 1.05; letter-spacing: var(--tracking-display); font-weight: 650; }
+  .art__byline { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; padding-top: 1.25rem; border-top: 1px solid var(--line); }
+  .art__author { display: flex; align-items: center; gap: 0.75rem; }
+  .art__author span { display: grid; font-size: 0.8125rem; color: var(--fg-2); }
+  .art__author strong { font-size: 0.9375rem; color: var(--fg); }
+  .art__avatar { width: 3rem; height: 3rem; border-radius: 50%; overflow: hidden; flex: none; }
+  .art__dates { font-size: 0.8125rem; color: var(--fg-3); text-align: right; }
+  .art__media { margin-block: clamp(2.5rem, 2rem + 2vw, 4rem); aspect-ratio: 21 / 9; border-radius: var(--r-xl); corner-shape: squircle; overflow: hidden; }
+
+  .art__layout { display: grid; grid-template-columns: 14rem minmax(0, 42rem) 14rem; justify-content: space-between; gap: 3rem; align-items: start; }
+  .toc, .art__aside { position: sticky; top: calc(var(--header-h) + 2.5rem); font-size: 0.875rem; }
+  .toc__title { font-size: 0.75rem; font-weight: 600; color: var(--fg-3); margin-bottom: 0.75rem; }
+  .toc ol { display: grid; gap: 0.6rem; border-left: 1px solid var(--line); }
+  .toc a { display: block; padding-left: 1rem; margin-left: -1px; border-left: 1px solid transparent; color: var(--fg-2); transition: color var(--dur-1), border-color var(--dur-1); }
+  .toc a:hover { color: var(--fg); border-color: var(--fg); }
+  .art__aside ul { display: grid; gap: 0.5rem; }
+  .svc { display: flex; align-items: center; gap: 0.6rem; padding: 0.85rem 1rem; border-radius: var(--r-sm); background: var(--surface); border: 1px solid var(--line); font-weight: 550; }
+  .svc :global(.svc__go) { margin-left: auto; color: var(--fg-3); }
+  .art__body :global(h2) { scroll-margin-top: calc(var(--header-h) + 2rem); }
+
+  .more { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+  @media (max-width: 72rem) {
+    .art__layout { grid-template-columns: minmax(0, 1fr); max-width: 42rem; }
+    .toc { position: static; padding: 1.25rem; background: var(--surface); border-radius: var(--r-md); }
+    .art__aside { position: static; }
+  }
+  @media (max-width: 48rem) {
+    .art__media { aspect-ratio: 4 / 3; border-radius: var(--r-lg); }
+    .more { grid-template-columns: 1fr; }
+    .art__dates { text-align: left; }
+  }
+</style>
