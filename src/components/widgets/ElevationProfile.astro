@@ -8,6 +8,7 @@
  * Traç continu = fet. Traç discontinu = planificat.
  */
 import { ATHLETE, MACROCYCLE, currentPhase } from '@/data/performance';
+import { lorem } from '@/lib/lorem';
 import { linePath, smoothPath, areaPath, scale } from '@/lib/chart';
 import { num, signed } from '@/lib/format';
 
@@ -50,7 +51,7 @@ const gridLines = [100, 105, 110, 115, 120];
     <div>
       <p id={`${uid}-title`} class="elev__title">El camí fins al dia D</p>
       <p class="elev__sub num">
-        {ATHLETE.sport} · setmana {now} de {weeks} · fase de {currentPhase.name.toLowerCase()}
+        {ATHLETE.sport} · setmana {now} de {weeks} · {lorem(3, 3).toLowerCase()}
       </p>
     </div>
     <ul class="elev__legend" role="list">

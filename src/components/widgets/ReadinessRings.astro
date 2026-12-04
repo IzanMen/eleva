@@ -4,6 +4,7 @@
  * son i càrrega (ràtio aguda:crònica). Decideix la sessió d'avui.
  */
 import Widget from './Widget.astro';
+import { lorem } from '@/lib/lorem';
 import { READINESS } from '@/data/performance';
 import { arcPath } from '@/lib/chart';
 import { num } from '@/lib/format';
@@ -22,9 +23,9 @@ const h = Math.floor(READINESS.sleepMinutes / 60);
 const m = READINESS.sleepMinutes % 60;
 
 const rings = [
-  { r: 52, pct: READINESS.recovery, cls: 'r1', label: 'Recuperació', value: `${READINESS.recovery} %`, sub: `VFC ${READINESS.hrv} ms` },
-  { r: 39, pct: sleepPct, cls: 'r2', label: 'Son', value: `${h} h ${m} min`, sub: `Objectiu ${READINESS.sleepTarget / 60} h` },
-  { r: 26, pct: acwrPct, cls: 'r3', label: 'Càrrega A:C', value: num(READINESS.acwr, 2), sub: `Zona òptima ${num(READINESS.acwrSweetSpot[0], 1)}–${num(READINESS.acwrSweetSpot[1], 1)}` },
+  { r: 52, pct: READINESS.recovery, cls: 'r1', label: lorem(1, 0), value: `${READINESS.recovery} %`, sub: `${lorem(1, 3)} ${READINESS.hrv} ms` },
+  { r: 39, pct: sleepPct, cls: 'r2', label: lorem(1, 1), value: `${h} h ${m} min`, sub: `${lorem(1, 4)} ${READINESS.sleepTarget / 60} h` },
+  { r: 26, pct: acwrPct, cls: 'r3', label: lorem(2, 2), value: num(READINESS.acwr, 2), sub: `${lorem(2, 5)} ${num(READINESS.acwrSweetSpot[0], 1)}–${num(READINESS.acwrSweetSpot[1], 1)}` },
 ];
 const deg = (pct: number) => Math.max(1, Math.min(359.9, (pct / 100) * 360));
 ---
@@ -53,7 +54,7 @@ const deg = (pct: number) => Math.max(1, Math.min(359.9, (pct / 100) * 360));
       }
     </dl>
   </div>
-  <p class="rr__verdict">Sessió d'avui: <strong>alta intensitat, sense canvis</strong></p>
+  <p class="rr__verdict">{lorem(2, 6)}: <strong>{lorem(4, 8).toLowerCase()}</strong></p>
 </Widget>
 
 <style>

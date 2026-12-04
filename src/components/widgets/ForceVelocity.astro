@@ -4,6 +4,7 @@
  * regressió + extrapolació fins a la velocitat mínima (1RM estimat).
  */
 import Widget from './Widget.astro';
+import { lorem } from '@/lib/lorem';
 import { FV, fvProfile } from '@/data/performance';
 import { linePath, scale } from '@/lib/chart';
 import { num } from '@/lib/format';
@@ -36,7 +37,7 @@ const yTicks = [0, 0.4, 0.8, 1.2, 1.6];
     <text class="axis" x={W - P.r} y={H - 10} text-anchor="end">kg</text>
     <text class="axis" x={P.l - 6} y={P.t - 16} text-anchor="end">m/s</text>
     <path class="mvt" d={mvtLine}></path>
-    <text class="tick" x={P.l + 4} y={y(FV.mvt) - 5}>VMP mínima {num(FV.mvt, 2)} m/s</text>
+    <text class="tick" x={P.l + 4} y={y(FV.mvt) - 5}>{lorem(2, 2)} {num(FV.mvt, 2)} m/s</text>
     <path class="extra" d={extra}></path>
     <path class="fit draw" d={fit} pathLength="1"></path>
     {FV.points.map((p) => <circle class="pt" cx={x(p.load)} cy={y(p.v)} r="4.5" />)}
@@ -45,11 +46,11 @@ const yTicks = [0, 0.4, 0.8, 1.2, 1.6];
   </svg>
 
   <dl class="metrics num">
-    <div><dt>1RM estimat</dt><dd>{num(fvProfile.oneRm)}<small> kg</small></dd></div>
-    <div><dt>V₀</dt><dd>{num(fvProfile.v0, 2)}<small> m/s</small></dd></div>
-    <div><dt>Pmàx</dt><dd>{num(fvProfile.pmax)}<small> W</small></dd></div>
+    <div><dt>{lorem(1, 0)}</dt><dd>{num(fvProfile.oneRm)}<small> kg</small></dd></div>
+    <div><dt>{lorem(1, 1)}</dt><dd>{num(fvProfile.v0, 2)}<small> m/s</small></dd></div>
+    <div><dt>{lorem(1, 2)}</dt><dd>{num(fvProfile.pmax)}<small> W</small></dd></div>
   </dl>
-  <span slot="footer" class="num">R² = {num(fvProfile.r2, 3)} · {FV.points.length} càrregues</span>
+  <span slot="footer" class="num">R² = {num(fvProfile.r2, 3)} · {FV.points.length} {lorem(1, 5).toLowerCase()}</span>
 </Widget>
 
 <style>

@@ -39,6 +39,8 @@ export const SITE = {
   /** Coordenades del portal (Google Maps → clic dret → copiar). */
   geo: { lat: 41.3874, lng: 2.1686 }, // TODO
   mapsUrl: 'https://maps.google.com/?q=41.3874,2.1686', // TODO: URL de la fitxa de Google Business Profile
+  // TODO: quan hi hagi fitxa, substituir per l'URL d'inserció de la fitxa (Google Maps → Compartir → Insereix un mapa).
+  mapsEmbed: 'https://www.google.com/maps/embed?origin=mfe&pb=!1m3!2m1!1s41.3874,2.1686!6i16!3m1!1sca!5m1!1sca',
 
   /** Horari en format schema.org (OpeningHoursSpecification). */
   hours: [

@@ -1,6 +1,7 @@
 ---
 /** Asimetria esquerra/dreta amb el llindar de risc (10 %) marcat. */
 import Widget from './Widget.astro';
+import { lorem } from '@/lib/lorem';
 import { ASYMMETRY, asymmetryIndex, PROGRESS } from '@/data/performance';
 import { num } from '@/lib/format';
 
@@ -10,7 +11,7 @@ interface Props {
   class?: string;
 }
 const { surface = 'solid', level = 'h3', class: className } = Astro.props;
-const before = PROGRESS.find((p) => p.label === 'Asimetria')!.before;
+const before = PROGRESS.find((p) => p.key === 'asymmetry')!.before;
 // Escala visual: 0–20 % d'asimetria.
 const pos = (v: number) => `${Math.min(100, (v / 20) * 100)}%`;
 ---
@@ -23,13 +24,13 @@ const pos = (v: number) => `${Math.min(100, (v / 20) * 100)}%`;
     </div>
 
     <div class="ab__scale" aria-hidden="true">
-      <span class="ab__zone" style={`width:${pos(ASYMMETRY.threshold)}`}>Zona segura</span>
+      <span class="ab__zone" style={`width:${pos(ASYMMETRY.threshold)}`}>{lorem(2)}</span>
       <span class="ab__mark ab__mark--before" style={`left:${pos(before)}`}><i>Inici</i></span>
       <span class="ab__mark" style={`left:${pos(asymmetryIndex)}`}><i>Ara</i></span>
       <span class="ab__ticks num"><b>0 %</b><b>10 %</b><b>20 %</b></span>
     </div>
 
-    <p class="ab__value num"><strong>{num(asymmetryIndex, 1)} %</strong> d'asimetria · des de {num(before, 1)} %</p>
+    <p class="ab__value num"><strong>{num(asymmetryIndex, 1)} %</strong> {lorem(1, 4).toLowerCase()} · des de {num(before, 1)} %</p>
   </div>
 </Widget>
 

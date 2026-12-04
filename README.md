@@ -33,7 +33,7 @@ npm run icons     # regenera favicon, apple-touch y PWA desde el símbolo
 - Imágenes con `width`/`height`, `srcset` y `sizes` reales. El LCP lleva `fetchpriority=high` y el resto, lazy.
 - Fuente Inter autoalojada, precargada, con fallback métrico calculado (CLS ≈ 0). Una sola petición de fuente.
 - 0 KB de JS: menú móvil con `popover`, FAQ con `<details name>`, animaciones con scroll-driven CSS y transiciones nativas entre páginas (`@view-transition`). Navegación instantánea mediante Speculation Rules.
-- Sin cookies de terceros (mapa estático): no hace falta banner de cookies.
+- Mapa de Google Maps insertado con `loading="lazy"` (no penaliza la carga inicial). **Ojo:** el iframe de Google puede instalar cookies de terceros; revisar con el asesor legal si hace falta banner de consentimiento o cargar el mapa tras un clic.
 
 **Datos estructurados (un `@graph` por página)**
 `SportsActivityLocation + Physiotherapy` (negocio local con NAP, geo, horario, zona de servicio y catálogo) · `WebSite` · `WebPage/CollectionPage/AboutPage/ContactPage` · `BreadcrumbList` · `Service` · `FAQPage` · `Person` (equipo, con credenciales) · `Article` (autor = `Person` enlazado: E-E-A-T) · `ItemList`.

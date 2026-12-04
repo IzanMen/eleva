@@ -13,7 +13,7 @@ import { PROGRESS } from '@/data/performance';
 import { num, signed } from '@/lib/format';
 import heroImg from '@/assets/images/hero-sprint.jpg';
 
-const jump = PROGRESS[0];
+const jump = PROGRESS.find((p) => p.key === 'jump')!;
 const jumpGain = ((jump.after - jump.before) / jump.before) * 100;
 ---
 
@@ -43,10 +43,10 @@ const jumpGain = ((jump.after - jump.before) / jump.before) * 100;
         />
       </div>
       <CompetitionWidget class="hero__widget" />
-      <div class="hero__chip glass num" aria-label={`Salt CMJ ${num(jump.after, 1)} centímetres, ${signed(jumpGain, 1)} per cent`}>
+      <div class="hero__chip glass num" aria-label={`${jump.label} ${num(jump.after, 1)} centímetres, ${signed(jumpGain, 1)} per cent`}>
         <span class="hero__chip-ico"><Icon name="arrowUp" size={14} strokeWidth={2.5} /></span>
         <span>
-          <small>Salt CMJ</small>
+          <small>{jump.label}</small>
           <strong>{num(jump.after, 1)} cm</strong>
         </span>
         <em>{signed(jumpGain, 1, ' %')}</em>

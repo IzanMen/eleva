@@ -8,6 +8,8 @@
  * si canvia una mesura, canvien totes les que en depenen.
  */
 
+import { lorem } from '@/lib/lorem';
+
 const G = 9.81;
 
 /* ---------------------------------------------------------------------------
@@ -15,9 +17,9 @@ const G = 9.81;
    --------------------------------------------------------------------------- */
 export const ATHLETE = {
   code: 'ELV-0427',
-  sport: 'Atletisme · 400 m',
-  goal: 'Campionat de Catalunya absolut',
-  event: '400 m llisos · pista coberta',
+  sport: lorem(2),
+  goal: lorem(4, 2),
+  event: lorem(3, 6),
   bodyMass: 68, // kg
   week: 10,
   totalWeeks: 16,
@@ -31,10 +33,10 @@ export const ATHLETE = {
    --------------------------------------------------------------------------- */
 export const MACROCYCLE = {
   phases: [
-    { name: 'Acumulació', from: 1, to: 5 },
-    { name: 'Transformació', from: 6, to: 10 },
-    { name: 'Realització', from: 11, to: 14 },
-    { name: 'Tapering', from: 15, to: 16 },
+    { name: lorem(1, 0), from: 1, to: 5 },
+    { name: lorem(1, 1), from: 6, to: 10 },
+    { name: lorem(1, 2), from: 11, to: 14 },
+    { name: lorem(1, 3), from: 15, to: 16 },
   ],
   index: [100, 101.2, 102.8, 101.9, 104.0, 105.6, 107.1, 106.3, 108.9, 110.4, 111.8, 113.0, 112.1, 114.6, 116.2, 117.8],
   deloads: [4, 8, 13],
@@ -49,7 +51,7 @@ export const currentPhase = MACROCYCLE.phases.find((p) => ATHLETE.week >= p.from
    1RM estimat = càrrega on la recta talla la velocitat mínima (MVT).
    --------------------------------------------------------------------------- */
 export const FV = {
-  exercise: 'Sentadeta completa',
+  exercise: lorem(2, 4),
   mvt: 0.3, // m/s, velocitat mínima a l'1RM en sentadeta
   points: [
     { load: 40, v: 1.22 },
@@ -170,26 +172,26 @@ export const READINESS = {
    Progrés: valoració inicial (S1) vs reavaluació (S9)
    --------------------------------------------------------------------------- */
 export const PROGRESS = [
-  { label: 'Salt CMJ', unit: 'cm', before: 38.4, after: cmj.heightCm, decimals: 1, better: 'higher' },
-  { label: 'Sprint 30 m', unit: 's', before: 4.21, after: 4.07, decimals: 2, better: 'lower' },
-  { label: '1RM sentadeta (est.)', unit: 'kg', before: 128, after: fvProfile.oneRm, decimals: 0, better: 'higher' },
-  { label: 'VO₂màx', unit: 'ml/kg/min', before: 54.6, after: 57.9, decimals: 1, better: 'higher' },
-  { label: 'Asimetria', unit: '%', before: 9.6, after: asymmetryIndex, decimals: 1, better: 'lower' },
+  { key: 'jump', label: lorem(2, 0), unit: 'cm', before: 38.4, after: cmj.heightCm, decimals: 1, better: 'higher' },
+  { key: 'sprint', label: lorem(2, 2), unit: 's', before: 4.21, after: 4.07, decimals: 2, better: 'lower' },
+  { key: 'oneRm', label: lorem(3, 4), unit: 'kg', before: 128, after: fvProfile.oneRm, decimals: 0, better: 'higher' },
+  { key: 'vo2', label: lorem(1, 7), unit: 'ml/kg/min', before: 54.6, after: 57.9, decimals: 1, better: 'higher' },
+  { key: 'asymmetry', label: lorem(2, 8), unit: '%', before: 9.6, after: asymmetryIndex, decimals: 1, better: 'lower' },
 ] as const;
 
 /* ---------------------------------------------------------------------------
    Readaptació: retorn a l'esport per criteris (no per dates)
    --------------------------------------------------------------------------- */
 export const RETURN_TO_PLAY = {
-  case: 'Lligament encreuat anterior · genoll dret',
+  case: lorem(5, 3),
   week: 22,
   stages: [
-    { name: 'Dolor i inflamació controlats', criterion: 'EVA ≤ 2/10', value: '1/10', status: 'done' },
-    { name: 'Mobilitat completa', criterion: 'Flexió ≥ 130°', value: '135°', status: 'done' },
-    { name: 'Força de quàdriceps', criterion: '≥ 80 % del costat sa', value: '91 %', status: 'done' },
-    { name: 'Salt monopodal', criterion: 'Asimetria < 10 %', value: '7,8 %', status: 'done' },
-    { name: 'Tasques específiques', criterion: 'Canvis de direcció a ritme', value: 'En curs', status: 'current' },
-    { name: 'Alta competitiva', criterion: 'Validació conjunta', value: 'Pendent', status: 'next' },
+    { name: lorem(2, 0), criterion: lorem(3, 10), value: '1/10', status: 'done' },
+    { name: lorem(3, 3), criterion: lorem(3, 13), value: '135°', status: 'done' },
+    { name: lorem(2, 6), criterion: lorem(3, 16), value: '91 %', status: 'done' },
+    { name: lorem(3, 9), criterion: lorem(3, 19), value: '7,8 %', status: 'done' },
+    { name: lorem(2, 12), criterion: lorem(3, 22), value: 'En curs', status: 'current' },
+    { name: lorem(3, 15), criterion: lorem(3, 25), value: 'Pendent', status: 'next' },
   ],
 } as const;
 
@@ -197,11 +199,11 @@ export const RETURN_TO_PLAY = {
    Variables analitzades a la valoració (metodologia)
    --------------------------------------------------------------------------- */
 export const VARIABLES = [
-  { group: 'Força', items: ['1RM estimat', 'Força isomètrica (IMTP)', 'Força excèntrica d’isquiotibials'] },
-  { group: 'Potència', items: ['Alçada CMJ', 'RSI modificat', 'Potència màxima (Pmàx)'] },
-  { group: 'Velocitat', items: ['Sprint 10 m', 'Sprint 30 m', 'Canvi de direcció 5-0-5'] },
-  { group: 'Resistència', items: ['VO₂màx', 'Llindars ventilatoris VT1 · VT2'] },
-  { group: 'Salut', items: ['Asimetries E/D', 'Rang de moviment', 'Variabilitat cardíaca (VFC)'] },
+  { group: 'Força', items: [lorem(2, 0), lorem(3, 3), lorem(2, 6)] },
+  { group: 'Potència', items: [lorem(2, 5), lorem(3, 8), lorem(2, 11)] },
+  { group: 'Velocitat', items: [lorem(2, 10), lorem(3, 13), lorem(2, 16)] },
+  { group: 'Resistència', items: [lorem(2, 15), lorem(3, 18)] },
+  { group: 'Salut', items: [lorem(2, 20), lorem(3, 23), lorem(2, 26)] },
 ] as const;
 
 export const VARIABLE_COUNT = VARIABLES.reduce((a, g) => a + g.items.length, 0);
@@ -210,10 +212,10 @@ export const VARIABLE_COUNT = VARIABLES.reduce((a, g) => a + g.items.length, 0);
    Tecnologia del centre
    --------------------------------------------------------------------------- */
 export const EQUIPMENT = [
-  { name: 'Plataformes de força dobles', spec: '1.000 Hz · per cama', measures: 'Salt, força isomètrica, asimetries', icon: 'layers' },
-  { name: 'Encoder lineal', spec: 'Velocitat per repetició', measures: 'Perfil força–velocitat, fatiga', icon: 'gauge' },
-  { name: 'Cèl·lules fotoelèctriques', spec: 'Precisió ±0,001 s', measures: 'Sprint i canvis de direcció', icon: 'stopwatch' },
-  { name: 'Analitzador de gasos', spec: 'Respiració a respiració', measures: 'VO₂màx i llindars', icon: 'pulse' },
-  { name: 'Dinamometria isomètrica', spec: 'Per grup muscular', measures: 'Força i comparativa E/D', icon: 'barbell' },
-  { name: 'Monitor de VFC', spec: 'Cada matí', measures: 'Recuperació i estat de forma', icon: 'heart' },
+  { name: 'Plataformes de força dobles', spec: lorem(3, 4), measures: lorem(4, 16), icon: 'layers' },
+  { name: 'Encoder lineal', spec: lorem(3, 8), measures: lorem(4, 20), icon: 'gauge' },
+  { name: 'Cèl·lules fotoelèctriques', spec: lorem(3, 12), measures: lorem(4, 24), icon: 'stopwatch' },
+  { name: 'Analitzador de gasos', spec: lorem(3, 16), measures: lorem(4, 28), icon: 'pulse' },
+  { name: 'Dinamometria isomètrica', spec: lorem(3, 20), measures: lorem(4, 32), icon: 'barbell' },
+  { name: 'Monitor de VFC', spec: lorem(3, 24), measures: lorem(4, 36), icon: 'heart' },
 ] as const;
