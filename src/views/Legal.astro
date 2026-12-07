@@ -1,0 +1,58 @@
+---
+/**
+ * Pàgines legals (avís legal, privacitat, cookies). Indexables no aporten res:
+ * noindex + fora del sitemap, però accessibles i enllaçades des del peu.
+ * TODO: textos legals reals revisats per un professional.
+ */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/layout/Breadcrumbs.astro';
+import { SITE } from '@/config/site';
+import { useI18n } from '@/i18n';
+import type { RouteEntry } from '@/i18n/registry';
+
+interface Props {
+  route: RouteEntry;
+}
+const { route } = Astro.props;
+const { t, path, fmt } = useI18n(Astro);
+const p = t.pages.legal;
+const legal = route.legal!;
+const title = p.titles[legal];
+const crumbs = [
+  { name: t.nav.labels.home, path: path('home') },
+  { name: title, path: path(legal) },
+];
+const updated = new Date('2026-12-01');
+---
+
+<BaseLayout title={title} description={p.description(title, SITE.legalName)} crumbs={crumbs} noindex>
+  <article class="legal container-narrow">
+    <Breadcrumbs crumbs={crumbs} />
+    <h1 class="h2">{title}</h1>
+    <p class="caption">{p.updated} <time datetime={updated.toISOString()}>{fmt.date(updated)}</time></p>
+    <div class="prose">
+      {
+        legal === 'cookies' && (
+          <p>
+            <strong>{p.noCookies}</strong> Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+          </p>
+        )
+      }
+      <h2>{p.holder}</h2>
+      <p>{SITE.legalName} · {SITE.address.street}, {SITE.address.postalCode} {SITE.address.locality} · {SITE.contact.email}</p>
+      {
+        p.body.map((s) => (
+          <>
+            <h2>{s.title}</h2>
+            <p>{s.text}</p>
+          </>
+        ))
+      }
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .legal { display: grid; gap: 1.25rem; padding-block: calc(var(--header-h) + 4rem) var(--section-y); }
+  .legal .prose { margin-top: 1rem; }
+</style>

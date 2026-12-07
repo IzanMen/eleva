@@ -1,9 +1,8 @@
 ---
 /** Asimetria esquerra/dreta amb el llindar de risc (10 %) marcat. */
 import Widget from './Widget.astro';
-import { lorem } from '@/lib/lorem';
 import { ASYMMETRY, asymmetryIndex, PROGRESS } from '@/data/performance';
-import { num } from '@/lib/format';
+import { useI18n } from '@/i18n';
 
 interface Props {
   surface?: 'solid' | 'glass';
@@ -11,26 +10,29 @@ interface Props {
   class?: string;
 }
 const { surface = 'solid', level = 'h3', class: className } = Astro.props;
+const { t, fmt } = useI18n(Astro);
+const w = t.widgets.asymmetry;
+const { num } = fmt;
 const before = PROGRESS.find((p) => p.key === 'asymmetry')!.before;
 // Escala visual: 0–20 % d'asimetria.
 const pos = (v: number) => `${Math.min(100, (v / 20) * 100)}%`;
 ---
 
-<Widget title="Asimetria propulsiva" icon="layers" meta="CMJ · per cama" {surface} {level} class={className}>
+<Widget title={w.title} icon="layers" meta={w.meta} {surface} {level} class={className}>
   <div class="ab">
-    <div class="ab__split num" aria-label={`Esquerra ${num(ASYMMETRY.left, 1)} %, dreta ${num(ASYMMETRY.right, 1)} %`}>
-      <div class="ab__side" style={`flex:${ASYMMETRY.left}`}><span>E</span>{num(ASYMMETRY.left, 1)} %</div>
-      <div class="ab__side ab__side--r" style={`flex:${ASYMMETRY.right}`}>{num(ASYMMETRY.right, 1)} %<span>D</span></div>
+    <div class="ab__split num" aria-label={w.aria(num(ASYMMETRY.left, 1), num(ASYMMETRY.right, 1))}>
+      <div class="ab__side" style={`flex:${ASYMMETRY.left}`}><span>{w.left}</span>{num(ASYMMETRY.left, 1)} %</div>
+      <div class="ab__side ab__side--r" style={`flex:${ASYMMETRY.right}`}>{num(ASYMMETRY.right, 1)} %<span>{w.right}</span></div>
     </div>
 
     <div class="ab__scale" aria-hidden="true">
-      <span class="ab__zone" style={`width:${pos(ASYMMETRY.threshold)}`}>{lorem(2)}</span>
-      <span class="ab__mark ab__mark--before" style={`left:${pos(before)}`}><i>Inici</i></span>
-      <span class="ab__mark" style={`left:${pos(asymmetryIndex)}`}><i>Ara</i></span>
+      <span class="ab__zone" style={`width:${pos(ASYMMETRY.threshold)}`}>{t.data.asymmetry.zone}</span>
+      <span class="ab__mark ab__mark--before" style={`left:${pos(before)}`}><i>{w.start}</i></span>
+      <span class="ab__mark" style={`left:${pos(asymmetryIndex)}`}><i>{w.now}</i></span>
       <span class="ab__ticks num"><b>0 %</b><b>10 %</b><b>20 %</b></span>
     </div>
 
-    <p class="ab__value num"><strong>{num(asymmetryIndex, 1)} %</strong> {lorem(1, 4).toLowerCase()} · des de {num(before, 1)} %</p>
+    <p class="ab__value num"><strong>{num(asymmetryIndex, 1)} %</strong> {t.data.asymmetry.value} · {w.from} {num(before, 1)} %</p>
   </div>
 </Widget>
 

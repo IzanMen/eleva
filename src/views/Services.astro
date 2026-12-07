@@ -2,7 +2,7 @@
 /**
  * SERVEIS (índex) · Pàgina pilar del clúster de serveis.
  * Oferta → detall de cada servei → com es relacionen → quin triar → FAQ → CTA.
- * Cada servei té la seva pàgina pròpia (/serveis/slug/) que hi enllaça de tornada.
+ * Cada servei té la seva pàgina pròpia que hi enllaça de tornada.
  */
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import PageHero from '@/components/blocks/PageHero.astro';
@@ -15,62 +15,48 @@ import Icon from '@/components/ui/Icon.astro';
 import type { IconName } from '@/components/ui/icons';
 import { getFaqs, getServices } from '@/lib/content';
 import { faqNode, itemListNode, abs } from '@/lib/schema';
-import { CTA_NAV } from '@/config/nav';
+import { useI18n } from '@/i18n';
 
-const services = await getServices();
-const bySlug = new Map(services.map((s) => [s.id, s]));
-const faqs = await getFaqs({ topics: ['serveis', 'general'] });
+const { t, locale, path } = useI18n(Astro);
+const p = t.pages.services;
+const services = await getServices(locale);
+const byKey = new Map(services.map((s) => [s.key, s]));
+const faqs = await getFaqs(locale, { topics: ['serveis', 'general'] });
 const site = Astro.site!;
-const url = abs(site, '/serveis/');
+const url = abs(site, path('services'));
 const crumbs = [
-  { name: 'Inici', path: '/' },
-  { name: 'Serveis', path: '/serveis/' },
+  { name: t.nav.labels.home, path: path('home') },
+  { name: t.nav.labels.services, path: path('services') },
 ];
 
 /** Com es complementen els serveis: diagnosticar → recuperar → rendir. */
-const FLOW = [
-  { stage: 'Diagnosticar', text: 'Saber on ets', slugs: ['valoracio-rendiment'] },
-  { stage: 'Recuperar', text: 'Tornar sense dolor', slugs: ['fisioterapia-esportiva', 'readaptacio-lesions'] },
-  { stage: 'Rendir', text: 'Arribar al dia D', slugs: ['preparacio-fisica', 'entrenament-personal'] },
-];
+const FLOW_KEYS = [['valoracio-rendiment'], ['fisioterapia-esportiva', 'readaptacio-lesions'], ['preparacio-fisica', 'entrenament-personal']];
+const FLOW = p.flow.stages.map((s, i) => ({ ...s, services: FLOW_KEYS[i].map((k) => byKey.get(k)!) }));
 
-/** Orientació: situació → servei recomanat. */
-const CHOOSER = [
-  { situation: 'Tinc una competició en menys de 4 mesos', slug: 'preparacio-fisica' },
-  { situation: 'Vull saber el meu nivell real abans de començar', slug: 'valoracio-rendiment' },
-  { situation: 'Tinc dolor o una molèstia que no marxa', slug: 'fisioterapia-esportiva' },
-  { situation: 'M’han donat l’alta mèdica però no estic al 100 %', slug: 'readaptacio-lesions' },
-  { situation: 'Vull entrenar amb algú que em guiï cada sessió', slug: 'entrenament-personal' },
-];
+/** Orientació: situació → servei recomanat (mateix ordre que el diccionari). */
+const CHOOSER_KEYS = ['preparacio-fisica', 'valoracio-rendiment', 'fisioterapia-esportiva', 'readaptacio-lesions', 'entrenament-personal'];
+const CHOOSER = p.chooser.situations.map((situation, i) => ({ situation, service: byKey.get(CHOOSER_KEYS[i])! }));
 ---
 
 <BaseLayout
-  title="Serveis de rendiment esportiu a Barcelona"
-  description="Valoració i proves de rendiment, preparació física, fisioteràpia esportiva, readaptació de lesions i entrenament personal, coordinats en un sol centre."
+  title={p.title}
+  description={p.description}
   crumbs={crumbs}
   pageType="CollectionPage"
-  catalog={services.map((s) => ({ slug: s.id, name: s.data.h1 }))}
-  schema={[
-    itemListNode(url, services.map((s) => ({ name: s.data.h1, url: abs(site, `/serveis/${s.id}/`) }))),
-    faqNode(url, faqs),
-  ]}
+  catalog={services.map((s) => ({ href: s.href, name: s.data.h1 }))}
+  schema={[itemListNode(url, services.map((s) => ({ name: s.data.h1, url: abs(site, s.href) }))), faqNode(url, faqs)]}
 >
-  <PageHero
-    crumbs={crumbs}
-    eyebrow="Serveis"
-    title="Serveis de rendiment esportiu. <em>Un sol equip.</em>"
-    lead="Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam."
-  >
+  <PageHero crumbs={crumbs} eyebrow={p.hero.eyebrow} title={p.hero.title} lead={p.hero.lead}>
     <Fragment slot="actions">
-      <Button href={CTA_NAV.href} size="lg" icon="arrowRight">Reserva la primera valoració</Button>
-      <Button href="#triar" size="lg" variant="glass">Quin servei necessito?</Button>
+      <Button href={path('visit')} size="lg" icon="arrowRight">{t.common.reserveAssessment}</Button>
+      <Button href="#triar" size="lg" variant="glass">{p.hero.choose}</Button>
     </Fragment>
   </PageHero>
 
   <!-- Oferta: cada servei amb la seva secció -->
   <section class="section" aria-labelledby="oferta-title">
     <div class="container">
-      <h2 id="oferta-title" class="sr-only">Els nostres serveis</h2>
+      <h2 id="oferta-title" class="sr-only">{p.offerTitle}</h2>
       <ol class="offer" role="list">
         {
           services.map((s, i) => (
@@ -81,7 +67,7 @@ const CHOOSER = [
               <div class="offer__text">
                 <p class="offer__n num">0{i + 1}</p>
                 <h3 class="offer__title">
-                  <a href={`/serveis/${s.id}/`}>{s.data.h1}</a>
+                  <a href={s.href}>{s.data.h1}</a>
                 </h3>
                 <p class="lead">{s.data.summary}</p>
                 <ul class="offer__includes" role="list">
@@ -92,8 +78,8 @@ const CHOOSER = [
                     </li>
                   ))}
                 </ul>
-                <Button href={`/serveis/${s.id}/`} variant="secondary" icon="arrowRight">
-                  Més sobre {s.data.name.toLowerCase()}
+                <Button href={s.href} variant="secondary" icon="arrowRight">
+                  {p.more(s.data.name)}
                 </Button>
               </div>
             </li>
@@ -106,12 +92,7 @@ const CHOOSER = [
   <!-- Relació i complementarietat -->
   <section class="section flow-sec" aria-labelledby="flow-title">
     <div class="container">
-      <SectionHeader
-        eyebrow="Com encaixen"
-        title="Serveis que es <em>complementen.</em>"
-        lead="Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."
-        id="flow-title"
-      />
+      <SectionHeader eyebrow={p.flow.eyebrow} title={p.flow.title} lead={p.flow.lead} id="flow-title" />
       <ol class="flow" role="list">
         {
           FLOW.map((f, i) => (
@@ -122,17 +103,14 @@ const CHOOSER = [
               </p>
               <p class="flow__text">{f.text}</p>
               <ul role="list" class="flow__services">
-                {f.slugs.map((slug) => {
-                  const s = bySlug.get(slug)!;
-                  return (
-                    <li>
-                      <a href={`/serveis/${slug}/`}>
-                        <Icon name={s.data.icon as IconName} size={18} />
-                        {s.data.name}
-                      </a>
-                    </li>
-                  );
-                })}
+                {f.services.map((s) => (
+                  <li>
+                    <a href={s.href}>
+                      <Icon name={s.data.icon as IconName} size={18} />
+                      {s.data.name}
+                    </a>
+                  </li>
+                ))}
               </ul>
             </li>
           ))
@@ -144,28 +122,20 @@ const CHOOSER = [
   <!-- Orientació per escollir -->
   <section class="section" id="triar" aria-labelledby="triar-title">
     <div class="container chooser">
-      <SectionHeader
-        eyebrow="Orientació"
-        title="Quin servei <em>necessito?</em>"
-        lead="Tria la frase que més s'assembla a la teva situació. Si dubtes, la primera valoració serveix precisament per decidir-ho junts."
-        id="triar-title"
-      />
+      <SectionHeader eyebrow={p.chooser.eyebrow} title={p.chooser.title} lead={p.chooser.lead} id="triar-title" />
       <ul class="chooser__list" role="list">
         {
-          CHOOSER.map((c) => {
-            const s = bySlug.get(c.slug)!;
-            return (
-              <li>
-                <a href={`/serveis/${c.slug}/`}>
-                  <span class="chooser__sit">{c.situation}</span>
-                  <span class="chooser__rec">
-                    {s.data.name}
-                    <Icon name="arrowRight" size={16} />
-                  </span>
-                </a>
-              </li>
-            );
-          })
+          CHOOSER.map((c) => (
+            <li>
+              <a href={c.service.href}>
+                <span class="chooser__sit">{c.situation}</span>
+                <span class="chooser__rec">
+                  {c.service.data.name}
+                  <Icon name="arrowRight" size={16} />
+                </span>
+              </a>
+            </li>
+          ))
         }
       </ul>
     </div>

@@ -4,8 +4,8 @@
  * dates de publicació i actualització visibles, índex de continguts amb
  * ancoratges (possibles "salta a" a Google), i enllaç als serveis del tema.
  */
-import type { GetStaticPaths } from 'astro';
-import { getEntry, getEntries, render, type CollectionEntry } from 'astro:content';
+import { render } from 'astro:content';
+import { getImage } from 'astro:assets';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Breadcrumbs from '@/components/layout/Breadcrumbs.astro';
 import CtaFinal from '@/components/blocks/CtaFinal.astro';
@@ -15,34 +15,37 @@ import Media from '@/components/ui/Media.astro';
 import Icon from '@/components/ui/Icon.astro';
 import type { IconName } from '@/components/ui/icons';
 import { articleNode, abs } from '@/lib/schema';
-import { formatDate, readingTime } from '@/lib/format';
-import { getGuides } from '@/lib/content';
-import { getImage } from 'astro:assets';
-
-export const getStaticPaths = (async () => {
-  const guides = await getGuides();
-  return guides.map((guide) => ({ params: { slug: guide.id }, props: { guide } }));
-}) satisfies GetStaticPaths;
+import { readingTime } from '@/lib/format';
+import { getGuides, getServiceMap, getTeam } from '@/lib/content';
+import { useI18n } from '@/i18n';
+import type { RouteEntry } from '@/i18n/registry';
 
 interface Props {
-  guide: CollectionEntry<'guides'>;
+  route: RouteEntry;
 }
-const { guide } = Astro.props;
+const { route } = Astro.props;
+const { t, locale, path, fmt } = useI18n(Astro);
+const p = t.pages.guide;
+
+const all = await getGuides(locale);
+const guide = all.find((g) => g.key === route.key)!;
 const d = guide.data;
+const category = t.pages.guides.categories[d.category];
 const { Content, headings } = await render(guide);
-const author = (await getEntry(d.author))!;
-const services = await getEntries(d.services);
-const more = (await getGuides()).filter((g) => g.id !== guide.id).slice(0, 2);
+const author = (await getTeam(locale)).find((m) => m.key === d.author)!;
+const serviceMap = await getServiceMap(locale);
+const services = d.services.map((k) => serviceMap.get(k)!);
+const more = all.filter((g) => g.key !== guide.key).slice(0, 2);
 const { words, minutes } = readingTime(guide.body ?? '');
 const toc = headings.filter((h) => h.depth === 2);
 
 const site = Astro.site!;
-const url = abs(site, `/guies/${guide.id}/`);
+const url = abs(site, guide.href);
 const ogImg = await getImage({ src: d.image, width: 1200, height: 630, format: 'jpg', layout: 'none' });
 const crumbs = [
-  { name: 'Inici', path: '/' },
-  { name: 'Guies', path: '/guies/' },
-  { name: d.title, path: `/guies/${guide.id}/` },
+  { name: t.nav.labels.home, path: path('home') },
+  { name: t.nav.labels.guides, path: path('guides') },
+  { name: d.title, path: guide.href },
 ];
 ---
 
@@ -53,17 +56,17 @@ const crumbs = [
   imageAlt={d.imageAlt}
   ogType="article"
   crumbs={crumbs}
-  article={{ published: d.published, modified: d.updated, section: d.category }}
+  article={{ published: d.published, modified: d.updated, section: category }}
   schema={[
-    articleNode(site, {
+    articleNode(site, locale, {
       url,
       title: d.title,
       description: d.description,
       image: abs(site, ogImg.src),
       published: d.published,
       modified: d.updated,
-      authorSlug: author.id,
-      section: d.category,
+      authorKey: author.key,
+      section: category,
       words,
     }),
   ]}
@@ -71,26 +74,26 @@ const crumbs = [
   <article class="art">
     <header class="art__head container-narrow">
       <Breadcrumbs crumbs={crumbs} />
-      <p class="art__cat">{d.category} · <span class="num">{minutes} min de lectura</span></p>
+      <p class="art__cat">{category} · <span class="num">{p.readingTime(minutes)}</span></p>
       <h1 class="art__title">{d.title}</h1>
       <p class="lead">{d.description}</p>
       <div class="art__byline">
-        <a href={`/equip-i-centre/#${author.id}`} class="art__author" rel="author">
+        <a href={`${path('team')}#${author.key}`} class="art__author" rel="author">
           <span class="art__avatar">
-            <Media src={author.data.image} alt="" sizes="48px" widths={[96]} position="center 30%" />
+            <Media src={author.image} alt="" sizes="48px" widths={[96]} position="center 30%" />
           </span>
           <span>
-            <strong>{author.data.name}</strong>
-            <span>{author.data.role}</span>
+            <strong>{author.name}</strong>
+            <span>{author.role}</span>
           </span>
         </a>
         <p class="art__dates">
-          Publicat el <time datetime={d.published.toISOString()}>{formatDate(d.published)}</time>
+          {p.published} <time datetime={d.published.toISOString()}>{fmt.date(d.published)}</time>
           {
             d.updated && (
               <>
                 <br />
-                Actualitzat el <time datetime={d.updated.toISOString()}>{formatDate(d.updated)}</time>
+                {p.updated} <time datetime={d.updated.toISOString()}>{fmt.date(d.updated)}</time>
               </>
             )
           }
@@ -106,7 +109,7 @@ const crumbs = [
       {
         toc.length > 2 && (
           <nav class="toc" aria-labelledby="toc-title">
-            <p id="toc-title" class="toc__title">En aquesta guia</p>
+            <p id="toc-title" class="toc__title">{p.toc}</p>
             <ol role="list">
               {toc.map((h) => (
                 <li>
@@ -123,11 +126,11 @@ const crumbs = [
       {
         services.length > 0 && (
           <aside class="art__aside" aria-labelledby="aside-title">
-            <p id="aside-title" class="toc__title">Serveis relacionats</p>
+            <p id="aside-title" class="toc__title">{p.relatedServices}</p>
             <ul role="list">
               {services.map((s) => (
                 <li>
-                  <a href={`/serveis/${s.id}/`} class="svc">
+                  <a href={s.href} class="svc">
                     <Icon name={s.data.icon as IconName} size={18} />
                     {s.data.name}
                     <Icon name="arrowRight" size={16} class="svc__go" />
@@ -145,7 +148,7 @@ const crumbs = [
     more.length > 0 && (
       <section class="section-tight" aria-labelledby="more-title">
         <div class="container">
-          <SectionHeader eyebrow="Continua llegint" title="Altres guies" id="more-title" />
+          <SectionHeader eyebrow={p.moreEyebrow} title={p.moreTitle} id="more-title" />
           <ul class="more" role="list">
             {more.map((g) => (
               <li>

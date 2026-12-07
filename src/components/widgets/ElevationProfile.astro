@@ -8,9 +8,8 @@
  * Traç continu = fet. Traç discontinu = planificat.
  */
 import { ATHLETE, MACROCYCLE, currentPhase } from '@/data/performance';
-import { lorem } from '@/lib/lorem';
 import { linePath, smoothPath, areaPath, scale } from '@/lib/chart';
-import { num, signed } from '@/lib/format';
+import { useI18n } from '@/i18n';
 
 interface Props {
   class?: string;
@@ -19,6 +18,10 @@ interface Props {
   uid?: string;
 }
 const { class: className, compact = false, uid = 'elev' } = Astro.props;
+
+const { t, fmt } = useI18n(Astro);
+const { num, signed } = fmt;
+const e = t.widgets.elevation;
 
 const W = 1000;
 const H = 300;
@@ -49,15 +52,15 @@ const gridLines = [100, 105, 110, 115, 120];
 >
   <div class="elev__head">
     <div>
-      <p id={`${uid}-title`} class="elev__title">El camí fins al dia D</p>
+      <p id={`${uid}-title`} class="elev__title">{e.title}</p>
       <p class="elev__sub num">
-        {ATHLETE.sport} · setmana {now} de {weeks} · {lorem(3, 3).toLowerCase()}
+        {t.data.athlete.sport} · {e.week(now, weeks)} · {t.data.elevationSub}
       </p>
     </div>
     <ul class="elev__legend" role="list">
-      <li><i class="k k--done"></i>Fet</li>
-      <li><i class="k k--plan"></i>Planificat</li>
-      <li><i class="k k--test"></i>Reavaluació</li>
+      <li><i class="k k--done"></i>{e.done}</li>
+      <li><i class="k k--plan"></i>{e.plan}</li>
+      <li><i class="k k--test"></i>{e.test}</li>
     </ul>
   </div>
 
@@ -91,13 +94,13 @@ const gridLines = [100, 105, 110, 115, 120];
 
     <span class="today" style={`left:${pct(x(now))}`}>
       <span class="today__pin" style={`top:${pctY(y(MACROCYCLE.index[now - 1]))}`}></span>
-      <span class="today__label num">Avui · {signed((gain / MACROCYCLE.index[0]) * 100, 1, ' %')}</span>
+      <span class="today__label num">{e.today} · {signed((gain / MACROCYCLE.index[0]) * 100, 1, ' %')}</span>
     </span>
 
     <span class="peak" style={`left:${pct(x(weeks))};top:${pctY(y(target))}`}>
       <span class="peak__label">
-        <strong>Dia D</strong>
-        <span class="num">{ATHLETE.daysToCompetition} dies</span>
+        <strong>{e.dday}</strong>
+        <span class="num">{ATHLETE.daysToCompetition} {e.days}</span>
       </span>
     </span>
 
@@ -108,29 +111,26 @@ const gridLines = [100, 105, 110, 115, 120];
 
   <div class="elev__phases num" style={`--weeks:${weeks}`} aria-hidden="true">
     {
-      MACROCYCLE.phases.map((p) => (
+      MACROCYCLE.phases.map((p, i) => (
         <span
           class:list={['phase', { 'phase--now': p === currentPhase }]}
           style={`grid-column:${p.from} / ${p.to + 1}`}
         >
-          {p.name}
+          {t.data.phases[i]}
         </span>
       ))
     }
     {
       Array.from({ length: weeks }, (_, i) => (
         <span class:list={['wk', { 'wk--now': i + 1 === now }]} style={`grid-column:${i + 1}`}>
-          S{i + 1}
+          {e.weekShort}{i + 1}
         </span>
       ))
     }
   </div>
 
   <figcaption id={`${uid}-desc`} class="sr-only">
-    Índex de rendiment setmanal d'un esportista d'exemple durant un macrocicle de {weeks} setmanes. Parteix de
-    100 a la valoració inicial, arriba a {num(MACROCYCLE.index[now - 1], 1)} a la setmana {now} i està
-    planificat per assolir {num(target, 1)} el dia de la competició, amb descàrregues a les setmanes{' '}
-    {MACROCYCLE.deloads.join(', ')}.
+    {e.desc({ weeks, now, current: num(MACROCYCLE.index[now - 1], 1), target: num(target, 1), deloads: MACROCYCLE.deloads.join(', ') })}
   </figcaption>
 </figure>
 

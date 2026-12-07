@@ -1,0 +1,36 @@
+---
+/**
+ * Ruta única del web: genera TOTES les pàgines de TOTS els idiomes a partir
+ * del registre de rutes (src/i18n/registry.ts). Afegir un idioma no requereix
+ * crear cap fitxer de pàgina: només diccionari, segments d'URL i contingut.
+ * Cada tipus de pàgina és una vista de src/views/.
+ */
+import type { GetStaticPaths } from 'astro';
+import { getRoutes, type RouteEntry } from '@/i18n/registry';
+import Home from '@/views/Home.astro';
+import Services from '@/views/Services.astro';
+import Service from '@/views/Service.astro';
+import Method from '@/views/Method.astro';
+import Team from '@/views/Team.astro';
+import Guides from '@/views/Guides.astro';
+import Guide from '@/views/Guide.astro';
+import Contact from '@/views/Contact.astro';
+import Visit from '@/views/Visit.astro';
+import Legal from '@/views/Legal.astro';
+
+export const getStaticPaths = (async () =>
+  (await getRoutes()).map((route) => ({
+    params: { path: route.path.replace(/^\/|\/$/g, '') || undefined },
+    props: { route },
+  }))) satisfies GetStaticPaths;
+
+interface Props {
+  route: RouteEntry;
+}
+const { route } = Astro.props;
+
+const VIEWS = { home: Home, services: Services, service: Service, method: Method, team: Team, guides: Guides, guide: Guide, contact: Contact, visit: Visit, legal: Legal };
+const View = VIEWS[route.view];
+---
+
+<View route={route} />

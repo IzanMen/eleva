@@ -5,6 +5,7 @@
  */
 import Widget from './Widget.astro';
 import { ATHLETE, MACROCYCLE, currentPhase } from '@/data/performance';
+import { useI18n } from '@/i18n';
 
 interface Props {
   surface?: 'solid' | 'glass';
@@ -12,14 +13,17 @@ interface Props {
   level?: 'h3' | 'h4' | 'p';
 }
 const { surface = 'glass', class: className, level = 'p' } = Astro.props;
+const { t } = useI18n(Astro);
+const w = t.widgets.competition;
+const phaseName = t.data.phases[MACROCYCLE.phases.indexOf(currentPhase)];
 const phaseOf = (w: number) => MACROCYCLE.phases.findIndex((p) => w >= p.from && w <= p.to);
 ---
 
-<Widget title="Propera competició" icon="flag" meta={ATHLETE.code} {surface} {level} class={className}>
+<Widget title={w.title} icon="flag" meta={ATHLETE.code} {surface} {level} class={className}>
   <div class="cw">
-    <p class="cw__count num"><span>{ATHLETE.daysToCompetition}</span> dies</p>
-    <p class="cw__event">{ATHLETE.goal}<br /><span>{ATHLETE.event}</span></p>
-    <ol class="cw__weeks" role="list" aria-label={`Setmana ${ATHLETE.week} de ${ATHLETE.totalWeeks}`}>
+    <p class="cw__count num"><span>{ATHLETE.daysToCompetition}</span> {w.days}</p>
+    <p class="cw__event">{t.data.athlete.goal}<br /><span>{t.data.athlete.event}</span></p>
+    <ol class="cw__weeks" role="list" aria-label={w.weekAria(ATHLETE.week, ATHLETE.totalWeeks)}>
       {
         Array.from({ length: ATHLETE.totalWeeks }, (_, i) => {
           const w = i + 1;
@@ -36,8 +40,8 @@ const phaseOf = (w: number) => MACROCYCLE.phases.findIndex((p) => w >= p.from &&
       }
     </ol>
     <p class="cw__phase num">
-      <strong>{currentPhase.name}</strong>
-      <span>S{ATHLETE.week} / {ATHLETE.totalWeeks}</span>
+      <strong>{phaseName}</strong>
+      <span>{t.widgets.elevation.weekShort}{ATHLETE.week} / {ATHLETE.totalWeeks}</span>
     </p>
   </div>
 </Widget>

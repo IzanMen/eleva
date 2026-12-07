@@ -7,7 +7,7 @@ summary: Del tractament a la pista, amb criteris objectius a cada fase.
 serviceType: Readaptació esportiva de lesions
 order: 4
 icon: shield
-image: ../../assets/images/rehab-mobility.jpg
+image: ../../../assets/images/rehab-mobility.jpg
 imageAlt: Esportista fent un exercici de mobilitat controlada durant una sessió de readaptació
 keywords:
   primary: readaptació de lesions esportives

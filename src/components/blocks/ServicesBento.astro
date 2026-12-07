@@ -4,13 +4,13 @@
  * la resta, targetes compactes. Cada targeta és un únic enllaç amb text
  * descriptiu → senyal d'enllaçat intern net per a Google.
  */
-import type { CollectionEntry } from 'astro:content';
+import type { Service } from '@/lib/content';
 import Media from '@/components/ui/Media.astro';
 import Icon from '@/components/ui/Icon.astro';
 import type { IconName } from '@/components/ui/icons';
 
 interface Props {
-  services: CollectionEntry<'services'>[];
+  services: Service[];
   headingLevel?: 'h2' | 'h3';
 }
 const { services, headingLevel = 'h3' } = Astro.props;
@@ -20,7 +20,7 @@ const [lead, ...rest] = services;
 
 <ul class="bento" role="list">
   <li class="bento__lead reveal">
-    <a href={`/serveis/${lead.id}/`} class="sc sc--lead">
+    <a href={lead.href} class="sc sc--lead">
       <Media src={lead.data.image} alt={lead.data.imageAlt} sizes="(min-width: 960px) 820px, 100vw" widths={[640, 960, 1280, 1640]} />
       <div class="sc__overlay glass">
         <span class="sc__icon"><Icon name={lead.data.icon as IconName} size={18} /></span>
@@ -35,7 +35,7 @@ const [lead, ...rest] = services;
   {
     rest.map((s) => (
       <li class="reveal">
-        <a href={`/serveis/${s.id}/`} class="sc">
+        <a href={s.href} class="sc">
           <span class="sc__icon">
             <Icon name={s.data.icon as IconName} size={18} />
           </span>

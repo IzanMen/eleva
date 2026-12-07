@@ -4,8 +4,7 @@
  * al <title>, H1, URL, primer paràgraf i alt de la imatge principal).
  * Enllaçat intern: serveis relacionats, guies del tema i professionals que el fan.
  */
-import type { GetStaticPaths } from 'astro';
-import { getCollection, getEntries, render, type CollectionEntry } from 'astro:content';
+import { render } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import PageHero from '@/components/blocks/PageHero.astro';
 import Faq from '@/components/blocks/Faq.astro';
@@ -22,30 +21,28 @@ import AsymmetryBar from '@/components/widgets/AsymmetryBar.astro';
 import ReturnToPlay from '@/components/widgets/ReturnToPlay.astro';
 import ReadinessRings from '@/components/widgets/ReadinessRings.astro';
 import { faqNode, serviceNode, abs } from '@/lib/schema';
-import { getGuides } from '@/lib/content';
-import { CTA_NAV } from '@/config/nav';
+import { getGuides, getServiceMap, getTeam } from '@/lib/content';
 import { whatsappHref } from '@/config/site';
-
-export const getStaticPaths = (async () => {
-  const services = await getCollection('services');
-  return services.map((service) => ({ params: { slug: service.id }, props: { service } }));
-}) satisfies GetStaticPaths;
+import { useI18n } from '@/i18n';
+import type { RouteEntry } from '@/i18n/registry';
 
 interface Props {
-  service: CollectionEntry<'services'>;
+  route: RouteEntry;
 }
+const { route } = Astro.props;
+const { t, locale, path } = useI18n(Astro);
+const p = t.pages.service;
 
-const { service } = Astro.props;
+const services = await getServiceMap(locale);
+const service = services.get(route.key!)!;
 const d = service.data;
 const { Content } = await render(service);
 const site = Astro.site!;
-const url = abs(site, `/serveis/${service.id}/`);
+const url = abs(site, service.href);
 
-const related = await getEntries(d.related);
-const team = (await getCollection('team', (t) => t.data.services.some((s) => s.id === service.id))).sort(
-  (a, b) => a.data.order - b.data.order,
-);
-const guides = (await getGuides()).filter((g) => g.data.services.some((s) => s.id === service.id)).slice(0, 3);
+const related = d.related.map((k) => services.get(k)!);
+const team = (await getTeam(locale)).filter((m) => m.services.includes(service.key));
+const guides = (await getGuides(locale)).filter((g) => g.data.services.includes(service.key)).slice(0, 3);
 
 const WIDGETS = {
   'force-velocity': ForceVelocity,
@@ -57,11 +54,12 @@ const WIDGETS = {
 const Widget = WIDGETS[d.widget];
 
 const crumbs = [
-  { name: 'Inici', path: '/' },
-  { name: 'Serveis', path: '/serveis/' },
-  { name: d.name, path: `/serveis/${service.id}/` },
+  { name: t.nav.labels.home, path: path('home') },
+  { name: t.nav.labels.services, path: path('services') },
+  { name: d.name, path: service.href },
 ];
-const reserve = `${CTA_NAV.href}?servei=${service.id}#formulari`;
+// El paràmetre ?servei= porta la clau estable: el formulari la reconeix en tots els idiomes.
+const reserve = `${path('visit')}?servei=${service.key}#formulari`;
 ---
 
 <BaseLayout
@@ -71,8 +69,8 @@ const reserve = `${CTA_NAV.href}?servei=${service.id}#formulari`;
   imageAlt={d.imageAlt}
   crumbs={crumbs}
   schema={[
-    serviceNode(site, {
-      slug: service.id,
+    serviceNode(site, locale, {
+      href: service.href,
       name: d.h1,
       description: d.description,
       serviceType: d.serviceType,
@@ -81,17 +79,10 @@ const reserve = `${CTA_NAV.href}?servei=${service.id}#formulari`;
     faqNode(url, d.faqs),
   ]}
 >
-  <PageHero
-    crumbs={crumbs}
-    eyebrow={d.name}
-    title={d.h1}
-    lead={`${d.summary} Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore.`}
-    image={d.image}
-    imageAlt={d.imageAlt}
-  >
+  <PageHero crumbs={crumbs} eyebrow={d.name} title={d.h1} lead={`${d.summary} ${p.leadSuffix}`} image={d.image} imageAlt={d.imageAlt}>
     <Fragment slot="actions">
-      <Button href={reserve} size="lg" icon="arrowRight">Reserva la primera visita</Button>
-      <Button href={whatsappHref} size="lg" variant="glass" iconStart="whatsapp" rel="noopener" target="_blank">Pregunta per WhatsApp</Button>
+      <Button href={reserve} size="lg" icon="arrowRight">{t.common.reserveVisit}</Button>
+      <Button href={whatsappHref} size="lg" variant="glass" iconStart="whatsapp" rel="noopener" target="_blank">{t.common.askWhatsapp}</Button>
     </Fragment>
   </PageHero>
 
@@ -99,7 +90,7 @@ const reserve = `${CTA_NAV.href}?servei=${service.id}#formulari`;
   <section class="section" aria-labelledby="inclou-title">
     <div class="container inc">
       <div>
-        <SectionHeader eyebrow="Què inclou" title={`Tot el que inclou el servei de <em>${d.name.toLowerCase()}.</em>`} id="inclou-title" />
+        <SectionHeader eyebrow={p.includesEyebrow} title={p.includesTitle(d.name)} id="inclou-title" />
         <ol class="inc__list" role="list">
           {
             d.includes.map((it, i) => (
@@ -114,14 +105,14 @@ const reserve = `${CTA_NAV.href}?servei=${service.id}#formulari`;
           }
         </ol>
       </div>
-      <aside class="inc__aside" aria-label="Exemple de dades d'aquest servei">
+      <aside class="inc__aside" aria-label={p.widgetAria}>
         <Widget class="reveal" />
       </aside>
     </div>
   </section>
 
   <!-- Contingut editorial (Markdown) -->
-  <section class="section-tight" aria-label={`Sobre ${d.name.toLowerCase()}`}>
+  <section class="section-tight" aria-label={p.aboutAria(d.name)}>
     <div class="container-narrow prose">
       <Content />
     </div>
@@ -130,8 +121,8 @@ const reserve = `${CTA_NAV.href}?servei=${service.id}#formulari`;
   <!-- Per a qui + modalitats -->
   <section class="section" aria-labelledby="mod-title">
     <div class="container">
-      <SectionHeader eyebrow="Modalitats" title="Com pots <em>contractar-lo.</em>" id="mod-title">
-        <ul class="aud" role="list" aria-label="Per a qui és">
+      <SectionHeader eyebrow={p.formatsEyebrow} title={p.formatsTitle} id="mod-title">
+        <ul class="aud" role="list" aria-label={p.audienceAria}>
           {d.audiences.map((a) => <li>{a}</li>)}
         </ul>
       </SectionHeader>
@@ -143,7 +134,7 @@ const reserve = `${CTA_NAV.href}?servei=${service.id}#formulari`;
               <h3 class="fmt__name">{f.name}</h3>
               <p class="fmt__detail">{f.detail}</p>
               <a href={reserve} class="fmt__cta">
-                Demana informació <Icon name="arrowRight" size={16} />
+                {p.askInfo} <Icon name="arrowRight" size={16} />
               </a>
             </li>
           ))
@@ -156,17 +147,17 @@ const reserve = `${CTA_NAV.href}?servei=${service.id}#formulari`;
     team.length > 0 && (
       <section class="section-tight" aria-labelledby="pro-title">
         <div class="container">
-          <SectionHeader eyebrow="Equip" title="Qui t'acompanyarà" id="pro-title" />
+          <SectionHeader eyebrow={p.teamEyebrow} title={p.teamTitle} id="pro-title" />
           <ul class="pros" role="list">
-            {team.map((p) => (
+            {team.map((m) => (
               <li>
-                <a href={`/equip-i-centre/#${p.id}`} class="pro">
+                <a href={`${path('team')}#${m.key}`} class="pro">
                   <span class="pro__photo">
-                    <Media src={p.data.image} alt={p.data.name} sizes="64px" widths={[128]} position="center 30%" />
+                    <Media src={m.image} alt={m.name} sizes="64px" widths={[128]} position="center 30%" />
                   </span>
                   <span>
-                    <strong>{p.data.name}</strong>
-                    <span class="pro__role">{p.data.role}</span>
+                    <strong>{m.name}</strong>
+                    <span class="pro__role">{m.role}</span>
                   </span>
                 </a>
               </li>
@@ -181,7 +172,7 @@ const reserve = `${CTA_NAV.href}?servei=${service.id}#formulari`;
     guides.length > 0 && (
       <section class="section-tight" aria-labelledby="guides-title">
         <div class="container">
-          <SectionHeader eyebrow="Guies" title="Per saber-ne més" id="guides-title" />
+          <SectionHeader eyebrow={p.guidesEyebrow} title={p.guidesTitle} id="guides-title" />
           <ul class="guides" role="list">
             {guides.map((g) => (
               <li>
@@ -194,17 +185,17 @@ const reserve = `${CTA_NAV.href}?servei=${service.id}#formulari`;
     )
   }
 
-  <Faq faqs={d.faqs} title={`Preguntes sobre ${d.name.toLowerCase()}`} group="faq-servei" />
+  <Faq faqs={d.faqs} title={p.faqTitle(d.name)} group="faq-servei" />
 
   {
     related.length > 0 && (
       <section class="section-tight" aria-labelledby="rel-title">
         <div class="container">
-          <SectionHeader eyebrow="També et pot interessar" title="Serveis relacionats" id="rel-title" />
+          <SectionHeader eyebrow={p.relatedEyebrow} title={p.relatedTitle} id="rel-title" />
           <ul class="rel" role="list">
             {related.map((r) => (
               <li>
-                <a href={`/serveis/${r.id}/`} class="rel__card">
+                <a href={r.href} class="rel__card">
                   <span class="rel__icon">
                     <Icon name={r.data.icon as IconName} size={18} />
                   </span>

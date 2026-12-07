@@ -2,22 +2,23 @@
 /** Com començar: quatre passos en una línia de progrés tipus "seguiment d'enviament". */
 import SectionHeader from '@/components/ui/SectionHeader.astro';
 import Button from '@/components/ui/Button.astro';
-import { START_STEPS } from '@/data/method';
-import { CTA_NAV } from '@/config/nav';
+import { useI18n } from '@/i18n';
 
 interface Props {
   showCta?: boolean;
   title?: string;
 }
-const { showCta = true, title = 'Començar és <em>qüestió de minuts.</em>' } = Astro.props;
+const { t, path } = useI18n(Astro);
+const { showCta = true, title = t.start.title } = Astro.props;
+const START_STEPS = t.start.steps.map((s, i) => ({ ...s, n: String(i + 1).padStart(2, '0') }));
 ---
 
 <section class="section start" aria-labelledby="start-title">
   <div class="container">
     <SectionHeader
-      eyebrow="Com començar"
+      eyebrow={t.start.eyebrow}
       {title}
-      lead="Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore."
+      lead={t.start.lead}
       id="start-title"
       align="center"
     />
@@ -36,8 +37,8 @@ const { showCta = true, title = 'Començar és <em>qüestió de minuts.</em>' } 
     {
       showCta && (
         <div class="start__cta">
-          <Button href={CTA_NAV.href} size="lg" icon="arrowRight">
-            Comença pel pas 01
+          <Button href={path('visit')} size="lg" icon="arrowRight">
+            {t.start.cta}
           </Button>
         </div>
       )

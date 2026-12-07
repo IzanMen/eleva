@@ -3,6 +3,7 @@
 import Widget from './Widget.astro';
 import Icon from '@/components/ui/Icon.astro';
 import { RETURN_TO_PLAY } from '@/data/performance';
+import { useI18n } from '@/i18n';
 
 interface Props {
   surface?: 'solid' | 'glass';
@@ -10,25 +11,28 @@ interface Props {
   class?: string;
 }
 const { surface = 'solid', level = 'h3', class: className } = Astro.props;
+const { t } = useI18n(Astro);
+const w = t.widgets.rtp;
+const d = t.data.rtp;
 const done = RETURN_TO_PLAY.stages.filter((s) => s.status === 'done').length;
 ---
 
-<Widget title="Retorn a l'esport" icon="shield" meta={`Setmana ${RETURN_TO_PLAY.week}`} {surface} {level} class={className}>
-  <p class="rtp__case">{RETURN_TO_PLAY.case}</p>
+<Widget title={w.title} icon="shield" meta={w.week(RETURN_TO_PLAY.week)} {surface} {level} class={className}>
+  <p class="rtp__case">{d.case}</p>
   <div class="rtp__progress num" aria-hidden="true">
     <span style={`--p:${(done / RETURN_TO_PLAY.stages.length) * 100}%`}></span>
-    <b>{done}/{RETURN_TO_PLAY.stages.length} criteris</b>
+    <b>{done}/{RETURN_TO_PLAY.stages.length} {w.criteria}</b>
   </div>
   <ol class="rtp" role="list">
     {
-      RETURN_TO_PLAY.stages.map((s) => (
+      RETURN_TO_PLAY.stages.map((s, i) => (
         <li class:list={['rtp__step', `is-${s.status}`]}>
           <span class="rtp__node">{s.status === 'done' ? <Icon name="check" size={12} strokeWidth={3} /> : null}</span>
           <div>
-            <p class="rtp__name">{s.name}</p>
-            <p class="rtp__crit">{s.criterion}</p>
+            <p class="rtp__name">{d.stages[i].name}</p>
+            <p class="rtp__crit">{d.stages[i].criterion}</p>
           </div>
-          <span class="rtp__val num">{s.value}</span>
+          <span class="rtp__val num">{s.value ?? (s.status === 'next' ? w.status.next : w.status.current)}</span>
         </li>
       ))
     }

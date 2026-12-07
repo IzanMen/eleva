@@ -8,27 +8,32 @@ import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 
 const OUT = fileURLToPath(new URL('../public/', import.meta.url));
-const INK = '#1d1d1f';
+// Isotip oficial: monograma VA negre dins del cercle verd.
+//  - round: cercle sobre transparent (favicon, PWA)
+//  - full-bleed: fons negre amb el cercle centrat (apple-touch, maskable)
+const C = { x: 1214, y: 800 }; // centre del monograma (coordenades de brand.ts)
+const R = 360;
+const VA = 'M950 642H1011L1068 884L1222 642H1283L1083 958H1024ZM1137 958L1341 642H1400L1478 958H1420L1361 700L1199 958Z';
+const GREEN = '#82af76';
 
-const mark = (size, { pad = 0, radius = 0.28 } = {}) => {
-  const s = 32;
-  const inner = s - pad * 2;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${s} ${s}">
-  <rect width="${s}" height="${s}" rx="${radius * s}" fill="${INK}"/>
-  <g transform="translate(${pad} ${pad}) scale(${inner / s})">
-    <path d="M6.5 23.5 11 19.5l3 1.75 4.75-7 3 1.5 3.75-6.25" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-    <circle cx="25.5" cy="9.5" r="2.4" fill="#fff"/>
-  </g>
+const mark = (size, { bleed = false, scale = 1 } = {}) => {
+  // Amb fons, el cercle ocupa `scale` del costat (zona segura de les maskable).
+  const half = bleed ? R / scale : R;
+  const vb = `${C.x - half} ${C.y - half} ${half * 2} ${half * 2}`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="${vb}">
+  ${bleed ? `<rect x="${C.x - half}" y="${C.y - half}" width="${half * 2}" height="${half * 2}" fill="#000"/>` : ''}
+  <circle cx="${C.x}" cy="${C.y}" r="${R}" fill="${GREEN}"/>
+  <path d="${VA}" fill="#000"/>
 </svg>`;
 };
 
 const png = (svg, size) => sharp(Buffer.from(svg)).resize(size, size).png({ compressionLevel: 9 }).toBuffer();
 
 await writeFile(`${OUT}favicon.svg`, mark(32));
-await writeFile(`${OUT}apple-touch-icon.png`, await png(mark(180, { radius: 0 }), 180));
+await writeFile(`${OUT}apple-touch-icon.png`, await png(mark(180, { bleed: true, scale: 0.78 }), 180));
 await writeFile(`${OUT}icon-192.png`, await png(mark(192), 192));
 await writeFile(`${OUT}icon-512.png`, await png(mark(512), 512));
-await writeFile(`${OUT}icon-maskable-512.png`, await png(mark(512, { pad: 6, radius: 0 }), 512));
+await writeFile(`${OUT}icon-maskable-512.png`, await png(mark(512, { bleed: true, scale: 0.62 }), 512));
 
 // favicon.ico = contenidor ICO amb un PNG de 32 px a dins.
 const ico32 = await png(mark(32), 32);

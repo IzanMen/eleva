@@ -1,26 +1,27 @@
 ---
-import type { CollectionEntry } from 'astro:content';
+import type { Guide } from '@/lib/content';
 import Media from '@/components/ui/Media.astro';
-import { formatDate } from '@/lib/format';
+import { useI18n } from '@/i18n';
 
 interface Props {
-  guide: CollectionEntry<'guides'>;
+  guide: Guide;
   headingLevel?: 'h2' | 'h3';
 }
 const { guide, headingLevel = 'h3' } = Astro.props;
 const H = headingLevel;
 const d = guide.data;
+const { t, fmt } = useI18n(Astro);
 ---
 
 <article class="gc">
-  <a href={`/guies/${guide.id}/`} class="gc__link">
+  <a href={guide.href} class="gc__link">
     <div class="gc__media">
       <Media src={d.image} alt={d.imageAlt} sizes="(min-width: 960px) 400px, 100vw" widths={[480, 800]} />
     </div>
     <div class="gc__body">
       <p class="gc__meta">
-        <span class="gc__cat">{d.category}</span>
-        <time datetime={(d.updated ?? d.published).toISOString()}>{formatDate(d.updated ?? d.published)}</time>
+        <span class="gc__cat">{t.pages.guides.categories[d.category]}</span>
+        <time datetime={(d.updated ?? d.published).toISOString()}>{fmt.date(d.updated ?? d.published)}</time>
       </p>
       <H class="gc__title">{d.title}</H>
       <p class="gc__desc">{d.description}</p>

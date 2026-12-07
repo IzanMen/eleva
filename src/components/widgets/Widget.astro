@@ -5,6 +5,7 @@
  */
 import Icon from '@/components/ui/Icon.astro';
 import type { IconName } from '@/components/ui/icons';
+import { useI18n } from '@/i18n';
 
 interface Props {
   title: string;
@@ -19,6 +20,7 @@ interface Props {
 
 const { title, icon, meta, surface = 'solid', level = 'h3', illustrative = true, class: className } = Astro.props;
 const Title = level;
+const { t } = useI18n(Astro);
 ---
 
 <figure class:list={['widget', `widget--${surface}`, className]}>
@@ -40,7 +42,7 @@ const Title = level;
     (Astro.slots.has('footer') || illustrative) && (
       <figcaption class="widget__foot">
         <slot name="footer" />
-        {illustrative && <span class="widget__note">Exemple il·lustratiu</span>}
+        {illustrative && <span class="widget__note">{t.common.illustrative}</span>}
       </figcaption>
     )
   }

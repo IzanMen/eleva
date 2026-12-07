@@ -1,32 +1,40 @@
 ---
 /**
  * Capçalera flotant de vidre.
- * - Escriptori: barra en càpsula amb navegació i CTA.
+ * - Escriptori: barra en càpsula amb navegació, selector d'idioma i CTA.
  * - Mòbil: logo + botó de menú que obre un "sheet" natiu (atribut popover):
  *   accessible, amb tecla Esc i clic fora inclosos, i sense una línia de JS.
+ * El selector d'idioma enllaça a la URL equivalent de la pàgina actual.
  */
 import Logo from '@/components/ui/Logo.astro';
 import Icon from '@/components/ui/Icon.astro';
 import Button from '@/components/ui/Button.astro';
-import { PRIMARY_NAV, CTA_NAV, isActive } from '@/config/nav';
+import { getNav, isActive } from '@/config/nav';
 import { SITE, telHref, whatsappHref } from '@/config/site';
+import { useI18n, LOCALES, LOCALE_META } from '@/i18n';
+import { getAlternates } from '@/i18n/registry';
 
+const { t, locale, path: to } = useI18n(Astro);
+const nav = getNav(locale);
+const home = to('home');
 const path = Astro.url.pathname;
-const desktopNav = PRIMARY_NAV.filter((i) => i.href !== '/');
+const desktopNav = nav.primary.filter((i) => i.page !== 'home');
+const alternates = await getAlternates(path);
+const languages = LOCALES.map((l) => ({ ...LOCALE_META[l], code: l, href: alternates[l] ?? to('home'), current: l === locale }));
 ---
 
 <header class="hdr">
   <div class="hdr__bar container">
-    <a href="/" class="hdr__logo" aria-label={`${SITE.name}, anar a l'inici`}>
+    <a href={home} class="hdr__logo" aria-label={t.header.homeAria(SITE.name)}>
       <Logo />
     </a>
 
-    <nav class="hdr__nav" aria-label="Principal">
+    <nav class="hdr__nav" aria-label={t.header.main}>
       <ul role="list">
         {
           desktopNav.map((item) => (
             <li>
-              <a href={item.href} aria-current={isActive(item.href, path) ? 'page' : undefined}>
+              <a href={item.href} aria-current={isActive(item.href, path, home) ? 'page' : undefined}>
                 {item.label}
               </a>
             </li>
@@ -36,8 +44,17 @@ const desktopNav = PRIMARY_NAV.filter((i) => i.href !== '/');
     </nav>
 
     <div class="hdr__actions">
-      <Button href={CTA_NAV.href} size="md" class="hdr__cta">{CTA_NAV.label}</Button>
-      <button class="hdr__menu" popovertarget="menu" aria-label="Obrir el menú">
+      <nav class="lang" aria-label={t.header.language}>
+        {
+          languages.map((l) => (
+            <a href={l.href} hreflang={l.hreflang} lang={l.hreflang} aria-current={l.current ? 'true' : undefined} title={l.name}>
+              {l.short}
+            </a>
+          ))
+        }
+      </nav>
+      <Button href={nav.cta.href} size="md" class="hdr__cta">{nav.cta.label}</Button>
+      <button class="hdr__menu" popovertarget="menu" aria-label={t.header.openMenu}>
         <Icon name="menu" size={22} />
       </button>
     </div>
@@ -47,16 +64,25 @@ const desktopNav = PRIMARY_NAV.filter((i) => i.href !== '/');
 <div id="menu" class="sheet" popover>
   <div class="sheet__head">
     <Logo />
-    <button class="sheet__close" popovertarget="menu" popovertargetaction="hide" aria-label="Tancar el menú">
+    <nav class="lang" aria-label={t.header.language}>
+      {
+        languages.map((l) => (
+          <a href={l.href} hreflang={l.hreflang} lang={l.hreflang} aria-current={l.current ? 'true' : undefined} title={l.name}>
+            {l.short}
+          </a>
+        ))
+      }
+    </nav>
+    <button class="sheet__close" popovertarget="menu" popovertargetaction="hide" aria-label={t.header.closeMenu}>
       <Icon name="close" size={20} />
     </button>
   </div>
-  <nav aria-label="Menú mòbil">
+  <nav aria-label={t.header.mobileMenu}>
     <ul role="list" class="sheet__list">
       {
-        PRIMARY_NAV.map((item) => (
+        nav.primary.map((item) => (
           <li>
-            <a href={item.href} aria-current={isActive(item.href, path) ? 'page' : undefined}>
+            <a href={item.href} aria-current={isActive(item.href, path, home) ? 'page' : undefined}>
               <span class="sheet__ico">
                 <Icon name={item.icon} size={20} />
               </span>
@@ -69,10 +95,10 @@ const desktopNav = PRIMARY_NAV.filter((i) => i.href !== '/');
     </ul>
   </nav>
   <div class="sheet__foot">
-    <Button href={CTA_NAV.href} size="lg" icon="arrowRight">Reserva la primera visita</Button>
+    <Button href={nav.cta.href} size="lg" icon="arrowRight">{t.common.reserveVisit}</Button>
     <div class="sheet__quick">
-      <Button href={telHref} variant="secondary" iconStart="phone">Trucar</Button>
-      <Button href={whatsappHref} variant="secondary" iconStart="whatsapp" rel="noopener" target="_blank">WhatsApp</Button>
+      <Button href={telHref} variant="secondary" iconStart="phone">{t.header.call}</Button>
+      <Button href={whatsappHref} variant="secondary" iconStart="whatsapp" rel="noopener" target="_blank">{t.common.whatsapp}</Button>
     </div>
   </div>
 </div>
@@ -117,6 +143,25 @@ const desktopNav = PRIMARY_NAV.filter((i) => i.href !== '/');
   .hdr__nav a[aria-current='page'] { color: var(--fg); background: var(--accent-soft); }
 
   .hdr__actions { display: flex; align-items: center; gap: 0.5rem; }
+  /* Selector d'idioma */
+  .lang { display: flex; gap: 0.125rem; padding: 0.2rem; border-radius: var(--r-pill); background: var(--accent-soft); }
+  .lang a {
+    display: grid;
+    place-items: center;
+    min-width: 2.25rem;
+    height: 2rem;
+    padding: 0 0.5rem;
+    border-radius: var(--r-pill);
+    font-size: 0.75rem;
+    font-weight: 650;
+    letter-spacing: 0.04em;
+    color: var(--fg-2);
+    transition: color var(--dur-1), background-color var(--dur-2) var(--ease-out);
+  }
+  .lang a:hover { color: var(--fg); }
+  .lang a[aria-current='true'] { background: var(--surface); color: var(--fg); box-shadow: var(--shadow-sm); }
+  .sheet__head .lang { margin-left: auto; margin-right: 0.75rem; }
+
   .hdr__menu {
     display: none;
     place-items: center;
@@ -128,7 +173,7 @@ const desktopNav = PRIMARY_NAV.filter((i) => i.href !== '/');
   .hdr__menu:hover { background: var(--accent-soft); }
 
   @media (max-width: 60rem) {
-    .hdr__nav, .hdr__cta { display: none; }
+    .hdr__nav, .hdr__cta, .hdr__actions > .lang { display: none; }
     .hdr__menu { display: grid; }
   }
 

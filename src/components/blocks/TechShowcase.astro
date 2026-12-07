@@ -11,6 +11,7 @@ import ReadinessRings from '@/components/widgets/ReadinessRings.astro';
 import ProgressBoard from '@/components/widgets/ProgressBoard.astro';
 import VariablesWidget from '@/components/widgets/VariablesWidget.astro';
 import EquipmentList from './EquipmentList.astro';
+import { useI18n } from '@/i18n';
 
 interface Props {
   showLink?: boolean;
@@ -18,18 +19,19 @@ interface Props {
   showVariables?: boolean;
   id?: string;
 }
+const { t, path } = useI18n(Astro);
 const { showLink = true, showProgress = false, showVariables = true, id } = Astro.props;
 ---
 
 <section class="section tech theme-dark" aria-labelledby="tech-title" id={id}>
   <div class="container">
     <SectionHeader
-      eyebrow="Tecnologia i dades"
-      title="Les sensacions orienten. <em>Les dades decideixen.</em>"
-      lead="Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."
+      eyebrow={t.tech.eyebrow}
+      title={t.tech.title}
+      lead={t.tech.lead}
       id="tech-title"
     >
-      {showLink && <Button href="/metodologia/#tecnologia" variant="ghost" icon="arrowRight">Tota la tecnologia</Button>}
+      {showLink && <Button href={`${path('method')}#tecnologia`} variant="ghost" icon="arrowRight">{t.tech.link}</Button>}
     </SectionHeader>
 
     <div class="tech__grid">

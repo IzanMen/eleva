@@ -5,19 +5,17 @@
  * peu, pàgina de contacte, JSON-LD i fitxa de Google Business Profile.
  * Per això ningú les escriu a mà en cap component: tots les llegeixen d'aquí.
  *
+ * Aquí només hi ha dades que no depenen de l'idioma; els textos (eslògan,
+ * descripció, horari llegible) són als diccionaris: t.site.
+ *
  * ⚠️ Valors marcats amb TODO són provisionals (v1).
  */
 
 export const SITE = {
   name: 'ELEVA',
   legalName: 'ELEVA Centre de Rendiment Esportiu', // TODO: raó social real
-  tagline: 'Centre de rendiment esportiu',
   /** Fragment que s'afegeix al <title> de totes les pàgines interiors. */
   titleSuffix: 'ELEVA',
-  description:
-    "Centre de rendiment esportiu a Barcelona: valoració amb dades, preparació física, fisioteràpia i readaptació per a esportistes que volen rendir més.",
-  locale: 'ca',
-  ogLocale: 'ca_ES',
   foundingDate: '2026', // TODO
   priceRange: '€€',
 
@@ -42,15 +40,10 @@ export const SITE = {
   // TODO: quan hi hagi fitxa, substituir per l'URL d'inserció de la fitxa (Google Maps → Compartir → Insereix un mapa).
   mapsEmbed: 'https://www.google.com/maps/embed?origin=mfe&pb=!1m3!2m1!1s41.3874,2.1686!6i16!3m1!1sca!5m1!1sca',
 
-  /** Horari en format schema.org (OpeningHoursSpecification). */
+  /** Horari en format schema.org (OpeningHoursSpecification). Text llegible: t.site.hours. */
   hours: [
     { days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '07:00', closes: '22:00' },
     { days: ['Saturday'], opens: '09:00', closes: '14:00' },
-  ],
-  hoursDisplay: [
-    { label: 'Dilluns a divendres', value: '07:00 – 22:00' },
-    { label: 'Dissabte', value: '09:00 – 14:00' },
-    { label: 'Diumenge i festius', value: 'Tancat' },
   ],
 
   /** Zones a les quals es dona servei (SEO local: areaServed). */

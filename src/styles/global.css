@@ -8,9 +8,10 @@
 
 /* --------------------------------------------------------------------------
    TOKENS
-   La v1 és en escala de grisos. Tot color passa per un token semàntic
-   (--fg, --bg, --surface, --accent…): per aplicar la marca només caldrà
-   tocar aquest bloc.
+   Marca: verd ELEVA (#82AF76) sobre negre, com el logotip. Tot color passa
+   per un token semàntic (--fg, --bg, --surface, --accent…).
+   Regla de contrast: el verd de marca és un color de FONS o de gràfic; sobre
+   ell sempre text negre. Per a text verd sobre clar, --accent-ink.
    -------------------------------------------------------------------------- */
 @layer tokens {
   :root {
@@ -30,8 +31,20 @@
     --gray-900: #111113;
     --gray-1000: #000000;
 
+    /* Verd ELEVA. 500 = color exacte del logotip. */
+    --brand-50: #f1f6ef;
+    --brand-100: #e2ede0;
+    --brand-200: #c6dcbf;
+    --brand-300: #a8c99d;
+    --brand-400: #95bc89;
+    --brand-500: #82af76;
+    --brand-600: #66935b;
+    --brand-700: #4b7343;
+    --brand-800: #365431;
+    --brand-900: #1f321c;
+
     /* Semàntica · tema clar (per defecte) */
-    --bg: var(--gray-100);
+    --bg: #f3f4f1;
     --bg-elevated: var(--gray-0);
     --surface: var(--gray-0);
     --surface-2: var(--gray-50);
@@ -45,14 +58,16 @@
     --glass-line: rgb(255 255 255 / 0.7);
     --shadow-color: 220 3% 15%;
 
-    /* Accent: avui neutre. El dia de la marca → color de marca. */
-    --accent: #1d1d1f;
-    --accent-fg: #ffffff;
-    --accent-soft: rgb(0 0 0 / 0.06);
+    /* Accent: verd de marca, sempre amb text negre a sobre. */
+    --accent: var(--brand-500);
+    --accent-fg: #000;
+    --accent-ink: var(--brand-700);
+    --accent-soft: rgb(130 175 118 / 0.16);
+    --focus: var(--brand-600);
     /* Nivells de dades (gràfics). Ordenats de més a menys protagonisme. */
-    --data-1: #1d1d1f;
+    --data-1: var(--brand-600);
     --data-2: #6e6e73;
-    --data-3: #c7c7cc;
+    --data-3: #c9d3c5;
     --data-grid: rgb(0 0 0 / 0.07);
 
     /* Tipografia */
@@ -137,12 +152,15 @@
     --glass: rgb(28 28 30 / 0.6);
     --glass-strong: rgb(28 28 30 / 0.82);
     --glass-line: rgb(255 255 255 / 0.12);
-    --accent: #f5f5f7;
+    --accent: var(--brand-500);
     --accent-fg: #000;
-    --accent-soft: rgb(255 255 255 / 0.08);
-    --data-1: #f5f5f7;
+    --accent-ink: var(--brand-400);
+    --accent-soft: rgb(130 175 118 / 0.14);
+    --focus: var(--brand-400);
+    --logo-fg: var(--brand-500);
+    --data-1: var(--brand-500);
     --data-2: #8e8e93;
-    --data-3: #48484a;
+    --data-3: #3a4237;
     --data-grid: rgb(255 255 255 / 0.08);
     color-scheme: dark;
     background: var(--bg);
@@ -206,10 +224,10 @@
     color: var(--fg);
   }
 
-  ::selection { background: var(--fg); color: var(--bg); }
+  ::selection { background: var(--brand-500); color: #000; }
 
   :focus-visible {
-    outline: 2px solid var(--fg);
+    outline: 2px solid var(--focus);
     outline-offset: 3px;
     border-radius: 6px;
   }
@@ -330,7 +348,7 @@
     padding-right: 2.5rem;
   }
   .input:hover { border-color: var(--fg-3); }
-  .input:focus { outline: none; border-color: var(--fg); box-shadow: 0 0 0 4px var(--accent-soft); }
+  .input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
   .input:user-invalid { border-color: var(--fg); border-style: dashed; }
   .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; border: 0; padding: 0; }
   .chips legend { margin-bottom: 0.6rem; font-size: 0.875rem; font-weight: 550; }
@@ -348,10 +366,10 @@
     font-weight: 500;
     transition: background-color var(--dur-2), color var(--dur-2), border-color var(--dur-2);
   }
-  .chip input:checked + span { background: var(--fg); color: var(--bg-elevated); border-color: var(--fg); }
-  .chip input:focus-visible + span { outline: 2px solid var(--fg); outline-offset: 2px; }
+  .chip input:checked + span { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .chip input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: 2px; }
   .check { display: flex; gap: 0.75rem; align-items: flex-start; font-size: 0.875rem; color: var(--fg-2); }
-  .check input { width: 1.25rem; height: 1.25rem; margin-top: 0.1rem; accent-color: var(--fg); flex: none; }
+  .check input { width: 1.25rem; height: 1.25rem; margin-top: 0.1rem; accent-color: var(--brand-600); flex: none; }
   .check a { color: var(--fg); text-decoration: underline; text-underline-offset: 0.2em; }
   .hp { position: absolute !important; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
   @media (max-width: 36rem) { .form__row { grid-template-columns: 1fr; } }

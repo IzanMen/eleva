@@ -2,6 +2,8 @@
 /**
  * <head> SEO complet i centralitzat. Cap pàgina escriu meta etiquetes a mà:
  * totes passen per aquí, i així és impossible oblidar-ne cap.
+ * Multiidioma: hreflang de cada versió + x-default (idioma principal), i
+ * og:locale amb les alternatives. Les equivalències surten del registre de rutes.
  */
 import type { ImageMetadata } from 'astro';
 import { getImage } from 'astro:assets';
@@ -15,6 +17,8 @@ import {
   websiteNode,
   type Crumb,
 } from '@/lib/schema';
+import { useI18n, LOCALE_META, DEFAULT_LOCALE, type Locale } from '@/i18n';
+import { getAlternates } from '@/i18n/registry';
 
 export interface SeoProps {
   /** Títol de la pàgina (sense sufix). Ideal: 30–60 caràcters en total. */
@@ -32,15 +36,16 @@ export interface SeoProps {
   /** Nodes JSON-LD addicionals propis de la pàgina. */
   schema?: Record<string, unknown>[];
   /** Serveis per al catàleg del negoci (només a la pàgina d'inici i serveis). */
-  catalog?: { slug: string; name: string }[];
+  catalog?: { href: string; name: string }[];
   article?: { published: Date; modified?: Date; section: string };
 }
 
+const { t, locale } = useI18n(Astro);
 const {
   title,
   description,
   image = defaultOg,
-  imageAlt = `${SITE.name} · ${SITE.tagline}`,
+  imageAlt = `${SITE.name} · ${t.site.tagline}`,
   noindex = false,
   rawTitle = false,
   ogType = 'website',
@@ -53,6 +58,13 @@ const {
 
 const site = Astro.site!;
 const canonical = new URL(Astro.url.pathname, site).href;
+const alternates = (Object.entries(await getAlternates(Astro.url.pathname)) as [Locale, string][]).map(([l, path]) => ({
+  locale: l,
+  hreflang: LOCALE_META[l].hreflang,
+  og: LOCALE_META[l].og,
+  href: new URL(path, site).href,
+}));
+const xDefault = alternates.find((a) => a.locale === DEFAULT_LOCALE)?.href ?? canonical;
 const fullTitle = rawTitle ? title : `${title} · ${SITE.titleSuffix}`;
 
 // Imatge social 1200×630 generada a partir de la imatge de la pàgina.
@@ -61,9 +73,9 @@ const ogUrl = new URL(og.src, site).href;
 
 const hasCrumbs = crumbs.length > 1;
 const graph = [
-  businessNode(site, catalog),
-  websiteNode(site),
-  webPageNode(site, {
+  businessNode(site, locale, catalog),
+  websiteNode(site, locale),
+  webPageNode(site, locale, {
     url: canonical,
     title: fullTitle,
     description,
@@ -90,14 +102,15 @@ if (import.meta.env.DEV) {
   name="robots"
   content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'}
 />
-<link rel="alternate" hreflang={SITE.locale} href={canonical} />
-<link rel="alternate" hreflang="x-default" href={canonical} />
-<link rel="sitemap" type="application/xml" href="/sitemap-index.xml" />
+{!noindex && alternates.map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
+{!noindex && <link rel="alternate" hreflang="x-default" href={xDefault} />}
+<link rel="sitemap" type="application/xml" href="/sitemap.xml" />
 
 <!-- Open Graph / xarxes -->
 <meta property="og:type" content={ogType} />
 <meta property="og:site_name" content={SITE.name} />
-<meta property="og:locale" content={SITE.ogLocale} />
+<meta property="og:locale" content={LOCALE_META[locale].og} />
+{alternates.filter((a) => a.locale !== locale).map((a) => <meta property="og:locale:alternate" content={a.og} />)}
 <meta property="og:title" content={fullTitle} />
 <meta property="og:description" content={description} />
 <meta property="og:url" content={canonical} />

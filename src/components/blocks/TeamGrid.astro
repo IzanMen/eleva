@@ -3,7 +3,8 @@
  * Equip professional. Cada persona té un ancoratge (#slug) que fa de @id del
  * seu node Person al JSON-LD: els articles que signen hi apunten (E-E-A-T).
  */
-import { getCollection } from 'astro:content';
+import { getTeam, getServiceMap } from '@/lib/content';
+import { useI18n } from '@/i18n';
 import Media from '@/components/ui/Media.astro';
 
 interface Props {
@@ -12,31 +13,33 @@ interface Props {
 }
 const { variant = 'rail', headingLevel = 'h3' } = Astro.props;
 const H = headingLevel;
-const team = (await getCollection('team')).sort((a, b) => a.data.order - b.data.order);
-const services = new Map((await getCollection('services')).map((s) => [s.id, s.data.name]));
+const { t, locale } = useI18n(Astro);
+const team = await getTeam(locale);
+const services = await getServiceMap(locale);
 ---
 
 <ul class:list={['team', `team--${variant}`, { reveal: variant === 'rail' }]} role="list">
   {
     team.map((p) => (
-      <li class="tm" id={variant === 'grid' ? p.id : undefined}>
+      <li class="tm" id={variant === 'grid' ? p.key : undefined}>
         <article class="tm__card">
           <div class="tm__photo">
-            <Media src={p.data.image} alt={`${p.data.name}, ${p.data.role.toLowerCase()} a ELEVA`} sizes="(min-width: 960px) 300px, 70vw" widths={[360, 540, 720]} position="center 30%" />
+            <Media src={p.image} alt={t.teamGrid.photoAlt(p.name, p.role)} sizes="(min-width: 960px) 300px, 70vw" widths={[360, 540, 720]} position="center 30%" />
           </div>
           <div class="tm__body">
-            <H class="tm__name">{p.data.name}</H>
-            <p class="tm__role">{p.data.role}</p>
+            <H class="tm__name">{p.name}</H>
+            <p class="tm__role">{p.role}</p>
             <ul class="tm__creds" role="list">
-              {p.data.credentials.map((c) => <li>{c}</li>)}
+              {p.credentials.map((c) => <li>{c}</li>)}
             </ul>
             {variant === 'grid' && (
               <>
-                <p class="tm__bio">{p.data.bio}</p>
+                <p class="tm__bio">{p.bio}</p>
                 <p class="tm__links">
-                  {p.data.services.map((s) => (
-                    <a href={`/serveis/${s.id}/`}>{services.get(s.id)}</a>
-                  ))}
+                  {p.services.map((key) => {
+                    const s = services.get(key)!;
+                    return <a href={s.href}>{s.data.name}</a>;
+                  })}
                 </p>
               </>
             )}

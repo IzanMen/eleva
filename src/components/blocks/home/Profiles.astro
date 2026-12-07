@@ -7,23 +7,32 @@ import SectionHeader from '@/components/ui/SectionHeader.astro';
 import Media from '@/components/ui/Media.astro';
 import Icon from '@/components/ui/Icon.astro';
 import { PROFILES } from '@/data/profiles';
+import { getServiceMap } from '@/lib/content';
+import { useI18n } from '@/i18n';
+
+const { t, locale } = useI18n(Astro);
+const services = await getServiceMap(locale);
+const profiles = PROFILES.map((p, i) => {
+  const s = services.get(p.service)!;
+  return { ...p, ...t.profiles.items[i], href: s.href, cta: s.data.name };
+});
 ---
 
 <section class="section profiles" aria-labelledby="profiles-title">
   <div class="container">
     <SectionHeader
-      eyebrow="Per a qui és ELEVA"
-      title="Un objectiu diferent. <em>El mateix rigor.</em>"
-      lead="Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."
+      eyebrow={t.profiles.eyebrow}
+      title={t.profiles.title}
+      lead={t.profiles.lead}
       id="profiles-title"
     />
   </div>
 
   <ul class="rail reveal" role="list">
     {
-      PROFILES.map((p) => (
+      profiles.map((p) => (
         <li class="pc">
-          <a href={`/serveis/${p.service}/`} class="pc__link">
+          <a href={p.href} class="pc__link">
             <div class="pc__media">
               <Media src={p.image} alt={p.alt} sizes="(min-width: 960px) 360px, 80vw" widths={[480, 720, 960]} />
             </div>

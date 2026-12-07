@@ -4,16 +4,19 @@
  * a valorar). Les fletxes del cercle diuen el que el text no pot: no s'acaba mai.
  */
 import { arcPath } from '@/lib/chart';
+import { useI18n } from '@/i18n';
 
 interface Props {
   class?: string;
 }
 const { class: className } = Astro.props;
 
+const { t } = useI18n(Astro);
+const c = t.method.cycle;
 const steps = [
-  { n: '01', name: 'Valorar', from: 6, to: 114 },
-  { n: '02', name: 'Personalitzar', from: 126, to: 234 },
-  { n: '03', name: 'Seguir', from: 246, to: 354 },
+  { n: '01', name: c.steps[0], from: 6, to: 114 },
+  { n: '02', name: c.steps[1], from: 126, to: 234 },
+  { n: '03', name: c.steps[2], from: 246, to: 354 },
 ];
 const R = 120;
 const C = 160;
@@ -23,7 +26,7 @@ const pos = (deg: number, r = R) => {
 };
 ---
 
-<figure class:list={['mc', className]} aria-label="Cicle del mètode ELEVA: valorar, personalitzar i seguir, i tornar a valorar cada 4 a 6 setmanes.">
+<figure class:list={['mc', className]} aria-label={c.aria}>
   <svg viewBox="0 0 320 320" aria-hidden="true">
     <defs>
       <marker id="mc-arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
@@ -52,7 +55,7 @@ const pos = (deg: number, r = R) => {
   }
   <figcaption class="mc__center">
     <span class="num">4–6</span>
-    setmanes per cicle
+    {c.center}
   </figcaption>
 </figure>
 

@@ -11,6 +11,7 @@ import Header from '@/components/layout/Header.astro';
 import Footer from '@/components/layout/Footer.astro';
 import TabBar from '@/components/layout/TabBar.astro';
 import { SITE } from '@/config/site';
+import { useI18n } from '@/i18n';
 
 type Props = SeoProps & {
   /** Classe al <body> (p. ex. per a pàgines amb capçalera fosca). */
@@ -18,6 +19,7 @@ type Props = SeoProps & {
 };
 
 const { bodyClass, ...seo } = Astro.props;
+const { t, meta } = useI18n(Astro);
 
 /**
  * Speculation Rules: el navegador pre-renderitza la pàgina en què l'usuari
@@ -29,13 +31,13 @@ const speculation = JSON.stringify({
 ---
 
 <!doctype html>
-<html lang={SITE.locale} dir="ltr">
+<html lang={meta.hreflang} dir="ltr">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <Font cssVariable="--font-inter" preload />
     <Seo {...seo} />
-    <meta name="theme-color" content="#f2f2f4" />
+    <meta name="theme-color" content="#f3f4f1" />
     <meta name="color-scheme" content="light" />
     <meta name="format-detection" content="telephone=no" />
     <meta name="apple-mobile-web-app-title" content={SITE.name} />
@@ -46,7 +48,7 @@ const speculation = JSON.stringify({
     <script type="speculationrules" set:html={speculation} is:inline />
   </head>
   <body class={bodyClass}>
-    <a class="skip" href="#contingut">Salta al contingut</a>
+    <a class="skip" href="#contingut">{t.common.skip}</a>
     <Header />
     <main id="contingut" tabindex="-1">
       <slot />

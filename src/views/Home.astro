@@ -23,17 +23,20 @@ import Button from '@/components/ui/Button.astro';
 import { getFaqs, getServices } from '@/lib/content';
 import { faqNode } from '@/lib/schema';
 import { SITE } from '@/config/site';
+import { useI18n } from '@/i18n';
 
-const services = await getServices();
-const faqs = await getFaqs({ featured: true });
-const url = new URL('/', Astro.site).href;
+const { t, locale, path } = useI18n(Astro);
+const p = t.pages.home;
+const services = await getServices(locale);
+const faqs = await getFaqs(locale, { featured: true });
+const url = new URL(path('home'), Astro.site).href;
 ---
 
 <BaseLayout
-  title={`${SITE.name} · Centre de rendiment esportiu a ${SITE.address.locality}`}
+  title={p.title(SITE.name, SITE.address.locality)}
   rawTitle
-  description="Centre de rendiment esportiu a Barcelona. Valoració amb dades, preparació física, fisioteràpia i readaptació per arribar a la teva competició al màxim."
-  catalog={services.map((s) => ({ slug: s.id, name: s.data.h1 }))}
+  description={p.description}
+  catalog={services.map((s) => ({ href: s.href, name: s.data.h1 }))}
   schema={[faqNode(url, faqs)]}
 >
   <HomeHero />
@@ -42,13 +45,8 @@ const url = new URL('/', Astro.site).href;
 
   <section class="section" aria-labelledby="services-title">
     <div class="container">
-      <SectionHeader
-        eyebrow="Serveis"
-        title="Tot el que necessites per rendir. <em>En un sol lloc.</em>"
-        lead="Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."
-        id="services-title"
-      >
-        <Button href="/serveis/" variant="ghost" icon="arrowRight">Tots els serveis</Button>
+      <SectionHeader eyebrow={p.services.eyebrow} title={p.services.title} lead={p.services.lead} id="services-title">
+        <Button href={path('services')} variant="ghost" icon="arrowRight">{p.services.link}</Button>
       </SectionHeader>
       <ServicesBento services={services} />
     </div>
@@ -62,13 +60,8 @@ const url = new URL('/', Astro.site).href;
 
   <section class="section" aria-labelledby="team-title">
     <div class="container">
-      <SectionHeader
-        eyebrow="Equip"
-        title="Especialistes que <em>treballen junts.</em>"
-        lead="Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."
-        id="team-title"
-      >
-        <Button href="/equip-i-centre/" variant="ghost" icon="arrowRight">Coneix l'equip</Button>
+      <SectionHeader eyebrow={p.team.eyebrow} title={p.team.title} lead={p.team.lead} id="team-title">
+        <Button href={path('team')} variant="ghost" icon="arrowRight">{p.team.link}</Button>
       </SectionHeader>
     </div>
     <TeamGrid />
@@ -80,20 +73,15 @@ const url = new URL('/', Astro.site).href;
 
   <section class="section" aria-labelledby="facilities-title">
     <div class="container">
-      <SectionHeader
-        eyebrow="Instal·lacions"
-        title="Un espai dissenyat <em>per al rendiment.</em>"
-        lead="Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."
-        id="facilities-title"
-      >
-        <Button href="/equip-i-centre/#espais" variant="ghost" icon="arrowRight">Visita el centre</Button>
+      <SectionHeader eyebrow={p.facilities.eyebrow} title={p.facilities.title} lead={p.facilities.lead} id="facilities-title">
+        <Button href={`${path('team')}#espais`} variant="ghost" icon="arrowRight">{p.facilities.link}</Button>
       </SectionHeader>
       <Facilities />
     </div>
   </section>
 
   <Faq faqs={faqs} group="faq-inici">
-    <Button href="/contacte/" variant="ghost" icon="arrowRight">Tens una altra pregunta?</Button>
+    <Button href={path('contact')} variant="ghost" icon="arrowRight">{p.faqLink}</Button>
   </Faq>
 
   <CtaFinal />

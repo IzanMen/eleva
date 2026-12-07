@@ -5,8 +5,13 @@
  * (negoci ⇄ web ⇄ pàgina ⇄ breadcrumb ⇄ servei/article/persona).
  * Així Google i els motors d'IA entenen ELEVA com una sola entitat coherent
  * (Knowledge Graph) i no com fragments solts repetits a cada URL.
+ *
+ * Multiidioma: el negoci, el web i les persones tenen un @id ÚNIC per a tots
+ * els idiomes (són la mateixa entitat); pàgines, serveis i articles en tenen
+ * un per idioma (són documents diferents), amb inLanguage.
  */
 import { SITE } from '@/config/site';
+import { getDict, LOCALES, LOCALE_META, DEFAULT_LOCALE, pagePath, type Locale } from '@/i18n';
 
 type Node = Record<string, unknown>;
 
@@ -16,21 +21,24 @@ export const ids = (site: URL) => ({
   business: abs(site, '/#negoci'),
   website: abs(site, '/#web'),
   logo: abs(site, '/#logo'),
-  person: (slug: string) => abs(site, `/equip-i-centre/#${slug}`),
-  service: (slug: string) => abs(site, `/serveis/${slug}/#servei`),
+  person: (key: string) => abs(site, `${pagePath(DEFAULT_LOCALE, 'team')}#${key}`),
+  service: (href: string) => abs(site, `${href}#servei`),
 });
 
+const lang = (locale: Locale) => LOCALE_META[locale].hreflang;
+
 /** El negoci: entitat central del graf (SEO local). */
-export function businessNode(site: URL, services: { slug: string; name: string }[] = []): Node {
+export function businessNode(site: URL, locale: Locale, services: { href: string; name: string }[] = []): Node {
   const id = ids(site);
+  const t = getDict(locale).site;
   const sameAs = Object.values(SITE.social).filter(Boolean);
   return {
     '@type': ['SportsActivityLocation', 'Physiotherapy'],
     '@id': id.business,
     name: SITE.name,
     legalName: SITE.legalName,
-    alternateName: `${SITE.name} ${SITE.tagline}`,
-    description: SITE.description,
+    alternateName: `${SITE.name} ${t.tagline}`,
+    description: t.description,
     url: abs(site),
     logo: { '@type': 'ImageObject', '@id': id.logo, url: abs(site, '/icon-512.png'), width: 512, height: 512 },
     image: abs(site, '/icon-512.png'),
@@ -55,22 +63,14 @@ export function businessNode(site: URL, services: { slug: string; name: string }
       closes: h.closes,
     })),
     areaServed: SITE.areaServed.map((name) => ({ '@type': 'City', name })),
-    knowsAbout: [
-      'Rendiment esportiu',
-      'Preparació física',
-      'Fisioteràpia esportiva',
-      'Readaptació de lesions',
-      'Entrenament basat en la velocitat',
-      'Valoració funcional',
-      'Periodització de l’entrenament',
-    ],
+    knowsAbout: t.knowsAbout,
     ...(services.length && {
       hasOfferCatalog: {
         '@type': 'OfferCatalog',
-        name: 'Serveis ELEVA',
+        name: t.catalog,
         itemListElement: services.map((s) => ({
           '@type': 'Offer',
-          itemOffered: { '@id': id.service(s.slug), '@type': 'Service', name: s.name },
+          itemOffered: { '@id': id.service(s.href), '@type': 'Service', name: s.name },
         })),
       },
     }),
@@ -80,20 +80,20 @@ export function businessNode(site: URL, services: { slug: string; name: string }
       telephone: SITE.contact.phone,
       email: SITE.contact.email,
       contactType: 'customer service',
-      availableLanguage: ['ca', 'es'],
+      availableLanguage: LOCALES.map(lang),
     },
   };
 }
 
-export function websiteNode(site: URL): Node {
+export function websiteNode(site: URL, locale: Locale): Node {
   const id = ids(site);
   return {
     '@type': 'WebSite',
     '@id': id.website,
     url: abs(site),
     name: SITE.name,
-    description: SITE.description,
-    inLanguage: SITE.locale,
+    description: getDict(locale).site.description,
+    inLanguage: LOCALES.map(lang),
     publisher: { '@id': id.business },
   };
 }
@@ -118,6 +118,7 @@ export function breadcrumbNode(site: URL, url: string, crumbs: Crumb[]): Node {
 
 export function webPageNode(
   site: URL,
+  locale: Locale,
   opts: {
     url: string;
     title: string;
@@ -135,7 +136,7 @@ export function webPageNode(
     url: opts.url,
     name: opts.title,
     description: opts.description,
-    inLanguage: SITE.locale,
+    inLanguage: lang(locale),
     isPartOf: { '@id': id.website },
     about: { '@id': id.business },
     ...(opts.image && { primaryImageOfPage: { '@type': 'ImageObject', url: opts.image } }),
@@ -158,16 +159,18 @@ export function faqNode(url: string, faqs: { q: string; a: string }[]): Node {
 
 export function serviceNode(
   site: URL,
-  s: { slug: string; name: string; description: string; serviceType: string; audience: string[]; image?: string },
+  locale: Locale,
+  s: { href: string; name: string; description: string; serviceType: string; audience: string[]; image?: string },
 ): Node {
   const id = ids(site);
   return {
     '@type': 'Service',
-    '@id': id.service(s.slug),
+    '@id': id.service(s.href),
     name: s.name,
     serviceType: s.serviceType,
     description: s.description,
-    url: abs(site, `/serveis/${s.slug}/`),
+    url: abs(site, s.href),
+    inLanguage: lang(locale),
     provider: { '@id': id.business },
     areaServed: SITE.areaServed.map((name) => ({ '@type': 'City', name })),
     audience: s.audience.map((a) => ({ '@type': 'PeopleAudience', audienceType: a })),
@@ -177,24 +180,26 @@ export function serviceNode(
 
 export function personNode(
   site: URL,
-  p: { slug: string; name: string; role: string; credentials: string[]; specialties: string[]; image?: string },
+  locale: Locale,
+  p: { key: string; name: string; role: string; credentials: string[]; specialties: string[]; image?: string },
 ): Node {
   const id = ids(site);
   return {
     '@type': 'Person',
-    '@id': id.person(p.slug),
+    '@id': id.person(p.key),
     name: p.name,
     jobTitle: p.role,
     worksFor: { '@id': id.business },
     knowsAbout: p.specialties,
     hasCredential: p.credentials.map((c) => ({ '@type': 'EducationalOccupationalCredential', name: c })),
-    url: abs(site, `/equip-i-centre/#${p.slug}`),
+    url: abs(site, `${pagePath(locale, 'team')}#${p.key}`),
     ...(p.image && { image: p.image }),
   };
 }
 
 export function articleNode(
   site: URL,
+  locale: Locale,
   a: {
     url: string;
     title: string;
@@ -202,7 +207,7 @@ export function articleNode(
     image?: string;
     published: Date;
     modified?: Date;
-    authorSlug: string;
+    authorKey: string;
     section: string;
     words: number;
   },
@@ -216,11 +221,11 @@ export function articleNode(
     mainEntityOfPage: { '@id': `${a.url}#pagina` },
     datePublished: a.published.toISOString(),
     dateModified: (a.modified ?? a.published).toISOString(),
-    author: { '@id': id.person(a.authorSlug) },
+    author: { '@id': id.person(a.authorKey) },
     publisher: { '@id': id.business },
     articleSection: a.section,
     wordCount: a.words,
-    inLanguage: SITE.locale,
+    inLanguage: lang(locale),
     ...(a.image && { image: a.image }),
   };
 }

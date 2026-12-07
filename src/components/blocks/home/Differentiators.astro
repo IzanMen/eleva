@@ -6,15 +6,20 @@
 import SectionHeader from '@/components/ui/SectionHeader.astro';
 import Icon from '@/components/ui/Icon.astro';
 import Logo from '@/components/ui/Logo.astro';
+import { useI18n } from '@/i18n';
 
-const ROWS = [
-  { label: 'Valoració inicial amb dades objectives', eleva: true, other: false },
-  { label: 'Pla construït cap a la data de la teva competició', eleva: true, other: false },
-  { label: 'Preparador, fisio i readaptador al mateix espai', eleva: true, other: false },
-  { label: 'Reavaluació cada 4–6 setmanes', eleva: true, other: false },
-  { label: 'Càrrega ajustada a la teva recuperació diària', eleva: true, other: false },
-  { label: 'Sala d’entrenament equipada', eleva: true, other: true },
+const { t } = useI18n(Astro);
+const d = t.differentiators;
+/** Què té cada opció, en l'ordre de d.rows. */
+const HAS = [
+  { eleva: true, other: false },
+  { eleva: true, other: false },
+  { eleva: true, other: false },
+  { eleva: true, other: false },
+  { eleva: true, other: false },
+  { eleva: true, other: true },
 ];
+const ROWS = d.rows.map((label, i) => ({ label, ...HAS[i] }));
 const total = ROWS.length;
 const score = { eleva: ROWS.filter((r) => r.eleva).length, other: ROWS.filter((r) => r.other).length };
 ---
@@ -22,19 +27,19 @@ const score = { eleva: ROWS.filter((r) => r.eleva).length, other: ROWS.filter((r
 <section class="section diff" aria-labelledby="diff-title">
   <div class="container diff__grid">
     <SectionHeader
-      eyebrow="Per què ELEVA"
-      title="No és un gimnàs. <em>És el teu equip de rendiment.</em>"
-      lead="Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."
+      eyebrow={d.eyebrow}
+      title={d.title}
+      lead={d.lead}
       id="diff-title"
     />
     <div class="diff__card reveal">
       <table>
-        <caption class="sr-only">Comparativa entre ELEVA i un gimnàs convencional</caption>
+        <caption class="sr-only">{d.caption}</caption>
         <thead>
           <tr>
             <th scope="col" class="head-label">
-              Què inclou
-              <span class="num">{total} criteris</span>
+              {d.includes}
+              <span class="num">{d.criteria(total)}</span>
             </th>
             <th scope="col" class="col-eleva">
               <span class="head">
@@ -45,7 +50,7 @@ const score = { eleva: ROWS.filter((r) => r.eleva).length, other: ROWS.filter((r
             <th scope="col">
               <span class="head">
                 <span class="head__ghost" aria-hidden="true"></span>
-                Gimnàs<br />convencional
+                <Fragment set:html={d.other} />
               </span>
             </th>
           </tr>
@@ -57,12 +62,12 @@ const score = { eleva: ROWS.filter((r) => r.eleva).length, other: ROWS.filter((r
                 <th scope="row">{r.label}</th>
                 <td class="col-eleva">
                   <span class:list={['mark', { 'mark--yes': r.eleva }]}>
-                    <Icon name={r.eleva ? 'check' : 'close'} size={14} strokeWidth={2.5} label={r.eleva ? 'Sí' : 'No'} />
+                    <Icon name={r.eleva ? 'check' : 'close'} size={14} strokeWidth={2.5} label={r.eleva ? t.common.yes : t.common.no} />
                   </span>
                 </td>
                 <td>
                   <span class:list={['mark', { 'mark--yes mark--soft': r.other }]}>
-                    <Icon name={r.other ? 'check' : 'close'} size={14} strokeWidth={2.5} label={r.other ? 'Sí' : 'No'} />
+                    <Icon name={r.other ? 'check' : 'close'} size={14} strokeWidth={2.5} label={r.other ? t.common.yes : t.common.no} />
                   </span>
                 </td>
               </tr>
@@ -71,7 +76,7 @@ const score = { eleva: ROWS.filter((r) => r.eleva).length, other: ROWS.filter((r
         </tbody>
         <tfoot>
           <tr>
-            <th scope="row">Resultat</th>
+            <th scope="row">{d.result}</th>
             <td class="col-eleva"><span class="score num">{score.eleva}<small>/{total}</small></span></td>
             <td><span class="score score--muted num">{score.other}<small>/{total}</small></span></td>
           </tr>
@@ -96,7 +101,7 @@ const score = { eleva: ROWS.filter((r) => r.eleva).length, other: ROWS.filter((r
   thead th { font-size: 0.75rem; font-weight: 600; color: var(--fg-3); padding-block: 1.25rem 1rem; vertical-align: bottom; line-height: 1.25; }
   thead .col-eleva { color: var(--fg); letter-spacing: 0.12em; }
   .head { display: grid; justify-items: center; gap: 0.5rem; }
-  .head :global(.logo__mark), .head__ghost { width: 1.75rem; height: 1.75rem; }
+  .head :global(.logo-mark), .head__ghost { width: 1.75rem; height: 1.75rem; }
   .head__ghost { border-radius: 0.5rem; border: 1.5px dashed var(--line-strong); }
   thead .head-label { font-size: 1rem; font-weight: 600; color: var(--fg); letter-spacing: -0.015em; }
   thead .head-label .num { display: block; margin-top: 0.2rem; font-size: 0.8125rem; font-weight: 500; color: var(--fg-3); letter-spacing: 0; }
@@ -123,8 +128,8 @@ const score = { eleva: ROWS.filter((r) => r.eleva).length, other: ROWS.filter((r
     background: transparent;
     border: 1.5px solid var(--line-strong);
   }
-  .mark--yes { background: var(--fg); border-color: var(--fg); color: var(--bg-elevated); }
-  .mark--soft { background: var(--gray-400); border-color: var(--gray-400); }
+  .mark--yes { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+  .mark--soft { background: var(--gray-400); border-color: var(--gray-400); color: var(--bg-elevated); }
   @media (max-width: 60rem) {
     .diff__grid { grid-template-columns: 1fr; }
     td, thead th:not(:first-child) { width: 4.75rem; }

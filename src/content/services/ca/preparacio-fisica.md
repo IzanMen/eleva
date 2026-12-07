@@ -7,7 +7,7 @@ summary: Força, potència i velocitat programades cap al teu dia de competició
 serviceType: Preparació física esportiva
 order: 1
 icon: barbell
-image: ../../assets/images/strength-deadlift.jpg
+image: ../../../assets/images/strength-deadlift.jpg
 imageAlt: Esportista aixecant una barra olímpica en un pes mort a la sala de força
 keywords:
   primary: preparació física esportistes

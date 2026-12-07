@@ -2,39 +2,41 @@
 /** Formulari de consultes generals (mateixos principis que VisitForm). */
 import Button from '@/components/ui/Button.astro';
 import { SITE } from '@/config/site';
+import { useI18n } from '@/i18n';
 
-const action = SITE.forms.contactEndpoint || `mailto:${SITE.contact.email}?subject=Consulta des del web`;
-const TOPICS = ['Informació general', 'Serveis i preus', 'Clubs i equips', 'Treballar a ELEVA', 'Altres'];
+const { t, path } = useI18n(Astro);
+const f = t.forms.contact;
+const action = SITE.forms.contactEndpoint || `mailto:${SITE.contact.email}?subject=${encodeURIComponent(f.subject)}`;
 ---
 
 <form class="form" method="post" action={action} enctype={SITE.forms.contactEndpoint ? undefined : 'text/plain'}>
   <div class="form__row">
     <div class="field">
-      <label class="field__label" for="cf-nom">Nom</label>
+      <label class="field__label" for="cf-nom">{f.name}</label>
       <input class="input" id="cf-nom" name="nom" type="text" autocomplete="name" required />
     </div>
     <div class="field">
-      <label class="field__label" for="cf-email">Correu electrònic</label>
+      <label class="field__label" for="cf-email">{f.email}</label>
       <input class="input" id="cf-email" name="email" type="email" autocomplete="email" required />
     </div>
   </div>
   <div class="field">
-    <label class="field__label" for="cf-tema">Tema</label>
+    <label class="field__label" for="cf-tema">{f.topic}</label>
     <select class="input" id="cf-tema" name="tema">
-      {TOPICS.map((t) => <option>{t}</option>)}
+      {f.topics.map((topic) => <option>{topic}</option>)}
     </select>
   </div>
   <div class="field">
-    <label class="field__label" for="cf-msg">Missatge</label>
+    <label class="field__label" for="cf-msg">{f.message}</label>
     <textarea class="input" id="cf-msg" name="missatge" rows="5" required></textarea>
   </div>
   <div class="hp" aria-hidden="true">
-    <label for="cf-web">No omplis aquest camp</label>
+    <label for="cf-web">{t.common.honeypot}</label>
     <input id="cf-web" name="web" type="text" tabindex="-1" autocomplete="off" />
   </div>
   <label class="check">
     <input type="checkbox" name="privacitat" required />
-    <span>He llegit i accepto la <a href="/privacitat/">política de privacitat</a>.</span>
+    <span>{t.common.consent.before} <a href={path('privacy')}>{t.common.consent.link}</a>{t.common.consent.after}</span>
   </label>
-  <div><Button type="submit" size="lg" icon="arrowRight">Envia el missatge</Button></div>
+  <div><Button type="submit" size="lg" icon="arrowRight">{f.submit}</Button></div>
 </form>

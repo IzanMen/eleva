@@ -5,28 +5,26 @@
  */
 import Button from '@/components/ui/Button.astro';
 import ElevationProfile from '@/components/widgets/ElevationProfile.astro';
-import { CTA_NAV } from '@/config/nav';
+import { useI18n } from '@/i18n';
 import { telHref, SITE } from '@/config/site';
 
 interface Props {
   title?: string;
   lead?: string;
 }
-const {
-  title = 'Quan és la teva <em>propera competició?</em>',
-  lead = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
-} = Astro.props;
+const { t, path } = useI18n(Astro);
+const { title = t.cta.title, lead = t.cta.lead } = Astro.props;
 ---
 
 <section class="section cta" aria-labelledby="cta-title">
   <div class="container">
     <div class="cta__card theme-dark">
       <div class="cta__text">
-        <p class="eyebrow">Primera visita</p>
+        <p class="eyebrow">{t.cta.eyebrow}</p>
         <h2 id="cta-title" class="h2" set:html={title} />
         <p class="lead">{lead}</p>
         <div class="cta__actions">
-          <Button href={CTA_NAV.href} size="lg" icon="arrowRight">Reserva la primera valoració</Button>
+          <Button href={path('visit')} size="lg" icon="arrowRight">{t.common.reserveAssessment}</Button>
           <Button href={telHref} size="lg" variant="glass" iconStart="phone">{SITE.contact.phoneDisplay}</Button>
         </div>
       </div>
@@ -57,11 +55,11 @@ const {
     width: 70%;
     aspect-ratio: 1;
     border-radius: 50%;
-    background: radial-gradient(closest-side, rgb(255 255 255 / 0.1), transparent);
+    background: radial-gradient(closest-side, rgb(130 175 118 / 0.22), transparent);
     z-index: -1;
   }
   .cta__text { display: grid; gap: 1.25rem; justify-items: start; }
-  .cta__text :global(.h2 em) { font-style: normal; color: var(--fg-3); }
+  .cta__text :global(.h2 em) { font-style: normal; color: var(--accent-ink); }
   .cta__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.75rem; }
   .cta__chart {
     padding: 1.5rem;

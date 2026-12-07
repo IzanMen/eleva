@@ -1,47 +1,36 @@
 ---
-title: "Salt CMJ: què és i per què és la millor finestra a la teva potència"
-metaTitle: "Salt CMJ: què és i com mesura la teva potència"
-description: "Què és el salt amb contramoviment (CMJ), com es mesura en una plataforma de força i quins valors t'indiquen fatiga, potència o risc de lesió."
-category: Valoració
-image: ../../assets/images/track-aerial.jpg
-imageAlt: Vista aèria d'atletes sortint en una pista d'atletisme
-author: nuria-camps
-published: 2026-10-14
-updated: 2026-11-20
+title: "Entrenament basat en la velocitat (VBT): guia per a esportistes"
+metaTitle: "Entrenament basat en la velocitat (VBT): guia"
+description: "Com funciona l'entrenament basat en la velocitat, per què és més precís que el percentatge de l'1RM i com aplicar-lo per guanyar força sense acumular fatiga."
+category: performance
+image: ../../../assets/images/strength-squat.jpg
+imageAlt: Esportista preparant una sentadeta amb barra a la sala de força
+author: jordi-ferrer
+published: 2026-09-02
+updated: 2026-11-05
 keywords:
-  primary: salt CMJ
-  secondary: [test de salt contramoviment, plataforma de força, RSI modificat, potència de cames]
-services: [valoracio-rendiment, preparacio-fisica]
+  primary: entrenament basat en la velocitat
+  secondary: [VBT, encoder lineal, perfil força-velocitat, 1RM estimat]
+services: [preparacio-fisica]
 ---
 
 Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.
 
-## Què és el salt amb contramoviment (CMJ)
+## Què és el VBT
+
+Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo. Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit.
+
+## Per què la velocitat diu més que el pes
+
+Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.
+
+## El perfil força–velocitat
 
 Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo. Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit.
 
 Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.
 
-## Com es mesura en una plataforma de força
-
-Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo. Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit.
-
-- **Alçada del salt:** lorem ipsum dolor sit amet, consectetur adipiscing elit.
-- **Temps de vol:** sed do eiusmod tempor incididunt ut labore et dolore.
-- **RSI modificat:** ut enim ad minim veniam, quis nostrud exercitation.
-- **Asimetria propulsiva:** duis aute irure dolor in reprehenderit.
-
-## Valors de referència per esport
-
-Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.
-
-| Esport | Alçada orientativa | RSI modificat |
-| --- | --- | --- |
-| Futbol | 38–45 cm | 0,45–0,60 |
-| Bàsquet | 45–55 cm | 0,50–0,70 |
-| Atletisme (velocitat) | 50–65 cm | 0,60–0,85 |
-
-## Com utilitzar el CMJ per controlar la fatiga
+## Pèrdua de velocitat i fatiga
 
 Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo. Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit.
 

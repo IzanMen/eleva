@@ -7,7 +7,7 @@ summary: Sessions guiades amb càrrega ajustada a com arribes cada dia.
 serviceType: Entrenament personal
 order: 5
 icon: target
-image: ../../assets/images/coach-cable.jpg
+image: ../../../assets/images/coach-cable.jpg
 imageAlt: Esportista entrenant en una màquina de politja amb supervisió a la sala d'entrenament
 keywords:
   primary: entrenador personal per a esportistes

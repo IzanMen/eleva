@@ -1,26 +1,37 @@
 ---
-/** 404 amb sortides útils (no un carreró sense sortida): retenció i rastreig. */
+/**
+ * 404 amb sortides útils (no un carreró sense sortida): retenció i rastreig.
+ * És una sola pàgina per a tot el web: es mostra en l'idioma principal i
+ * ofereix l'inici de cada idioma.
+ */
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Button from '@/components/ui/Button.astro';
-import { PRIMARY_NAV, CTA_NAV } from '@/config/nav';
+import { getNav } from '@/config/nav';
+import { useI18n, LOCALES, LOCALE_META, DEFAULT_LOCALE, pagePath } from '@/i18n';
+
+const { t, locale } = useI18n(Astro);
+const p = t.pages.notFound;
+const nav = getNav(locale);
+const others = LOCALES.filter((l) => l !== DEFAULT_LOCALE);
 ---
 
-<BaseLayout title="Pàgina no trobada" description="La pàgina que busques no existeix o s'ha mogut. Torna a l'inici o consulta els serveis de rendiment esportiu d'ELEVA." noindex>
+<BaseLayout title={p.title} description={p.description} noindex>
   <section class="nf container-narrow">
     <p class="nf__code num" aria-hidden="true">404</p>
-    <h1 class="h2">Aquesta pàgina <em>no existeix.</em></h1>
-    <p class="lead">Potser s'ha mogut o l'adreça no és correcta. Aquests enllaços et poden ajudar:</p>
+    <h1 class="h2" set:html={p.heading} />
+    <p class="lead">{p.lead}</p>
     <ul role="list" class="nf__links">
-      {PRIMARY_NAV.map((i) => <li><a href={i.href}>{i.label}</a></li>)}
+      {nav.primary.map((i) => <li><a href={i.href}>{i.label}</a></li>)}
+      {others.map((l) => <li><a href={pagePath(l, 'home')} hreflang={LOCALE_META[l].hreflang} lang={LOCALE_META[l].hreflang}>{LOCALE_META[l].name}</a></li>)}
     </ul>
-    <Button href={CTA_NAV.href} size="lg" icon="arrowRight">Reserva la primera visita</Button>
+    <Button href={nav.cta.href} size="lg" icon="arrowRight">{t.common.reserveVisit}</Button>
   </section>
 </BaseLayout>
 
 <style>
   .nf { display: grid; gap: 1.5rem; justify-items: start; padding-block: calc(var(--header-h) + 5rem) var(--section-y); }
   .nf__code { font-size: clamp(6rem, 4rem + 10vw, 12rem); font-weight: 700; letter-spacing: -0.06em; line-height: 0.85; color: var(--gray-200); }
-  .nf h1 em { font-style: normal; color: var(--fg-3); }
+  .nf h1 :global(em) { font-style: normal; color: var(--accent-ink); }
   .nf__links { display: flex; flex-wrap: wrap; gap: 0.5rem; }
   .nf__links a { display: block; padding: 0.5rem 1rem; border-radius: var(--r-pill); background: var(--surface); border: 1px solid var(--line); font-weight: 500; }
 </style>

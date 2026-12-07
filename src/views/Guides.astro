@@ -11,34 +11,32 @@ import GuideCard from '@/components/blocks/GuideCard.astro';
 import CtaFinal from '@/components/blocks/CtaFinal.astro';
 import { getGuides } from '@/lib/content';
 import { itemListNode, abs } from '@/lib/schema';
+import { useI18n } from '@/i18n';
 
-const guides = await getGuides();
+const { t, locale, path } = useI18n(Astro);
+const p = t.pages.guides;
+const guides = await getGuides(locale);
 const site = Astro.site!;
 const crumbs = [
-  { name: 'Inici', path: '/' },
-  { name: 'Guies', path: '/guies/' },
+  { name: t.nav.labels.home, path: path('home') },
+  { name: t.nav.labels.guides, path: path('guides') },
 ];
 const categories = [...new Set(guides.map((g) => g.data.category))];
 ---
 
 <BaseLayout
-  title="Guies de rendiment esportiu"
-  description="Guies pràctiques escrites pel nostre equip: valoració, entrenament basat en la velocitat, planificació de competicions, prevenció i readaptació de lesions."
+  title={p.title}
+  description={p.description}
   crumbs={crumbs}
   pageType="CollectionPage"
-  schema={[itemListNode(abs(site, '/guies/'), guides.map((g) => ({ name: g.data.title, url: abs(site, `/guies/${g.id}/`) })))]}
+  schema={[itemListNode(abs(site, path('guides')), guides.map((g) => ({ name: g.data.title, url: abs(site, g.href) })))]}
 >
-  <PageHero
-    crumbs={crumbs}
-    eyebrow="Guies"
-    title="Entrena millor <em>entenent el perquè.</em>"
-    lead="Guies escrites pels especialistes d'ELEVA. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor."
-  />
+  <PageHero crumbs={crumbs} eyebrow={p.hero.eyebrow} title={p.hero.title} lead={p.hero.lead} />
 
-  <section class="section-tight" aria-label="Llistat de guies">
+  <section class="section-tight" aria-label={p.listAria}>
     <div class="container">
-      <ul class="cats" role="list" aria-label="Categories">
-        {categories.map((c) => <li>{c}</li>)}
+      <ul class="cats" role="list" aria-label={p.categoriesAria}>
+        {categories.map((c) => <li>{p.categories[c]}</li>)}
       </ul>
       <ul class="grid" role="list">
         {

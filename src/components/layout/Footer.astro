@@ -3,14 +3,18 @@
  * Peu de pàgina: enllaçat intern complet (tots els serveis i seccions) i el
  * bloc NAP en <address>, idèntic al de Google Business Profile.
  */
-import { getCollection } from 'astro:content';
 import Logo from '@/components/ui/Logo.astro';
+import { WORDMARK } from '@/components/ui/brand';
 import Icon from '@/components/ui/Icon.astro';
 import type { IconName } from '@/components/ui/icons';
 import { SITE, telHref, mailHref, whatsappHref } from '@/config/site';
-import { PRIMARY_NAV, LEGAL_NAV, CTA_NAV } from '@/config/nav';
+import { getNav } from '@/config/nav';
+import { getServices } from '@/lib/content';
+import { useI18n } from '@/i18n';
 
-const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
+const { t, locale } = useI18n(Astro);
+const nav = getNav(locale);
+const services = await getServices(locale);
 const socials = (Object.entries(SITE.social) as [IconName, string][]).filter(([, url]) => url);
 const year = new Date().getFullYear();
 ---
@@ -19,30 +23,30 @@ const year = new Date().getFullYear();
   <div class="container">
     <div class="ft__top">
       <div class="ft__brand">
-        <Logo />
-        <p class="ft__claim">{SITE.tagline}. Valoració, entrenament i fisioteràpia amb un sol objectiu: que rendeixis més.</p>
-        <a class="ft__cta" href={CTA_NAV.href}>
-          Reserva la primera visita <Icon name="arrowRight" size={18} />
+        <Logo variant="lockup" />
+        <p class="ft__claim">{t.footer.claim(t.site.tagline)}</p>
+        <a class="ft__cta" href={nav.cta.href}>
+          {t.common.reserveVisit} <Icon name="arrowRight" size={18} />
         </a>
       </div>
 
       <nav class="ft__col" aria-labelledby="ft-serveis">
-        <p id="ft-serveis" class="ft__h">Serveis</p>
+        <p id="ft-serveis" class="ft__h">{t.footer.services}</p>
         <ul role="list">
-          {services.map((s) => <li><a href={`/serveis/${s.id}/`}>{s.data.name}</a></li>)}
+          {services.map((s) => <li><a href={s.href}>{s.data.name}</a></li>)}
         </ul>
       </nav>
 
       <nav class="ft__col" aria-labelledby="ft-eleva">
         <p id="ft-eleva" class="ft__h">ELEVA</p>
         <ul role="list">
-          {PRIMARY_NAV.filter((i) => i.href !== '/').map((i) => <li><a href={i.href}>{i.label}</a></li>)}
-          <li><a href={CTA_NAV.href}>{CTA_NAV.label}</a></li>
+          {nav.primary.filter((i) => i.page !== 'home').map((i) => <li><a href={i.href}>{i.label}</a></li>)}
+          <li><a href={nav.cta.href}>{nav.cta.label}</a></li>
         </ul>
       </nav>
 
       <div class="ft__col">
-        <p class="ft__h">Visita'ns</p>
+        <p class="ft__h">{t.footer.visit}</p>
         <address>
           <a href={SITE.mapsUrl} rel="noopener" target="_blank">
             {SITE.address.street}<br />{SITE.address.postalCode} {SITE.address.locality}
@@ -51,21 +55,29 @@ const year = new Date().getFullYear();
           <a href={mailHref}>{SITE.contact.email}</a>
         </address>
         <dl class="ft__hours">
-          {SITE.hoursDisplay.map((h) => <div><dt>{h.label}</dt><dd class="num">{h.value}</dd></div>)}
+          {t.site.hours.map((h) => <div><dt>{h.label}</dt><dd class="num">{h.value}</dd></div>)}
         </dl>
       </div>
     </div>
 
-    <p class="ft__word" aria-hidden="true">ELEVA</p>
+    <svg class="ft__word" viewBox={WORDMARK.viewBox} aria-hidden="true">
+      <defs>
+        <linearGradient id="ft-word-fill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="var(--brand-500)" stop-opacity="0.55"></stop>
+          <stop offset="1" stop-color="var(--brand-500)" stop-opacity="0"></stop>
+        </linearGradient>
+      </defs>
+      <path d={WORDMARK.d} fill="url(#ft-word-fill)"></path>
+    </svg>
 
     <div class="ft__bottom">
       <p>© {year} {SITE.legalName}</p>
       <ul role="list" class="ft__legal">
-        {LEGAL_NAV.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+        {nav.legal.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
       </ul>
       <ul role="list" class="ft__social">
         <li>
-          <a href={whatsappHref} rel="noopener" target="_blank" aria-label="WhatsApp">
+          <a href={whatsappHref} rel="noopener" target="_blank" aria-label={t.common.whatsapp}>
             <Icon name="whatsapp" size={18} />
           </a>
         </li>
@@ -95,9 +107,9 @@ const year = new Date().getFullYear();
     grid-template-columns: 1.4fr repeat(3, 1fr);
     gap: 2.5rem;
   }
-  .ft__brand { display: grid; gap: 1.25rem; align-content: start; max-width: 22rem; }
+  .ft__brand { display: grid; gap: 1.25rem; align-content: start; justify-items: start; max-width: 22rem; }
   .ft__claim { color: var(--fg-2); }
-  .ft__cta { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 600; }
+  .ft__cta { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 600; color: var(--accent); }
   .ft__cta:hover :global(svg) { translate: 3px 0; }
   .ft__cta :global(svg) { transition: translate var(--dur-2) var(--ease-spring); }
   .ft__h { font-size: 0.8125rem; font-weight: 600; color: var(--fg-3); margin-bottom: 1rem; }
@@ -110,16 +122,10 @@ const year = new Date().getFullYear();
   .ft__hours dd { color: var(--fg-2); }
 
   .ft__word {
+    display: block;
+    width: 100%;
+    height: auto;
     margin-block: clamp(2.5rem, 2rem + 4vw, 5rem) 1.5rem;
-    font-size: clamp(5rem, 1rem + 21vw, 19rem);
-    font-weight: 700;
-    line-height: 0.8;
-    letter-spacing: -0.06em;
-    text-align: center;
-    color: transparent;
-    background: linear-gradient(to bottom, var(--gray-700), var(--gray-1000) 92%);
-    -webkit-background-clip: text;
-    background-clip: text;
     user-select: none;
   }
 

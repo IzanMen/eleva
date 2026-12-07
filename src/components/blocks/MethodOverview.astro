@@ -4,14 +4,20 @@ import SectionHeader from '@/components/ui/SectionHeader.astro';
 import Button from '@/components/ui/Button.astro';
 import Icon from '@/components/ui/Icon.astro';
 import MethodCycle from '@/components/widgets/MethodCycle.astro';
-import { METHOD } from '@/data/method';
+import type { IconName } from '@/components/ui/icons';
+import { useI18n } from '@/i18n';
 
 interface Props {
   showLink?: boolean;
   title?: string;
   eyebrow?: string;
 }
-const { showLink = true, title = 'Valorar. Personalitzar. <em>Seguir.</em>', eyebrow = 'Metodologia' } = Astro.props;
+const { t, path } = useI18n(Astro);
+const { showLink = true, title = t.method.title, eyebrow = t.method.eyebrow } = Astro.props;
+
+/** Les tres fases del mètode, que es repeteixen en cicles de 4–6 setmanes. */
+const ICONS: IconName[] = ['gauge', 'layers', 'loop'];
+const METHOD = t.method.steps.map((s, i) => ({ ...s, n: String(i + 1).padStart(2, '0'), icon: ICONS[i] }));
 ---
 
 <section class="section method" aria-labelledby="method-title">
@@ -19,10 +25,10 @@ const { showLink = true, title = 'Valorar. Personalitzar. <em>Seguir.</em>', eye
     <SectionHeader
       {eyebrow}
       {title}
-      lead="Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."
+      lead={t.method.lead}
       id="method-title"
     >
-      {showLink && <Button href="/metodologia/" variant="ghost" icon="arrowRight">Descobreix la metodologia</Button>}
+      {showLink && <Button href={path('method')} variant="ghost" icon="arrowRight">{t.method.link}</Button>}
     </SectionHeader>
 
     <div class="method__grid">

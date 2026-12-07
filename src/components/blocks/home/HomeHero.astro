@@ -8,26 +8,25 @@ import Icon from '@/components/ui/Icon.astro';
 import Media from '@/components/ui/Media.astro';
 import CompetitionWidget from '@/components/widgets/CompetitionWidget.astro';
 import ElevationProfile from '@/components/widgets/ElevationProfile.astro';
-import { CTA_NAV } from '@/config/nav';
 import { PROGRESS } from '@/data/performance';
-import { num, signed } from '@/lib/format';
+import { useI18n } from '@/i18n';
 import heroImg from '@/assets/images/hero-sprint.jpg';
 
+const { t, fmt, path } = useI18n(Astro);
+const { num, signed } = fmt;
 const jump = PROGRESS.find((p) => p.key === 'jump')!;
+const jumpLabel = t.data.progress.jump;
 const jumpGain = ((jump.after - jump.before) / jump.before) * 100;
 ---
 
 <section class="hero" aria-labelledby="hero-title">
   <div class="container hero__grid">
     <div class="hero__text">
-      <h1 id="hero-title" class="display hero__title">Eleva el teu <em>rendiment esportiu.</em></h1>
-      <p class="lead hero__lead">
-        Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et
-        dolore magna aliqua, ut enim ad minim veniam.
-      </p>
+      <h1 id="hero-title" class="display hero__title" set:html={t.hero.title} />
+      <p class="lead hero__lead">{t.hero.lead}</p>
       <div class="hero__actions">
-        <Button href={CTA_NAV.href} size="lg" icon="arrowRight">Reserva la primera valoració</Button>
-        <Button href="/metodologia/" size="lg" variant="glass">Com treballem</Button>
+        <Button href={path('visit')} size="lg" icon="arrowRight">{t.common.reserveAssessment}</Button>
+        <Button href={path('method')} size="lg" variant="glass">{t.hero.secondary}</Button>
       </div>
     </div>
 
@@ -35,7 +34,7 @@ const jumpGain = ((jump.after - jump.before) / jump.before) * 100;
       <div class="hero__photo">
         <Media
           src={heroImg}
-          alt="Esportista als blocs de sortida d'una pista d'atletisme, preparat per competir"
+          alt={t.hero.imageAlt}
           priority
           sizes="(min-width: 1280px) 600px, (min-width: 960px) 46vw, calc(100vw - 2rem)"
           widths={[480, 640, 800, 960, 1200]}
@@ -43,10 +42,10 @@ const jumpGain = ((jump.after - jump.before) / jump.before) * 100;
         />
       </div>
       <CompetitionWidget class="hero__widget" />
-      <div class="hero__chip glass num" aria-label={`${jump.label} ${num(jump.after, 1)} centímetres, ${signed(jumpGain, 1)} per cent`}>
+      <div class="hero__chip glass num" aria-label={t.hero.chipAria(jumpLabel, num(jump.after, 1), signed(jumpGain, 1))}>
         <span class="hero__chip-ico"><Icon name="arrowUp" size={14} strokeWidth={2.5} /></span>
         <span>
-          <small>{jump.label}</small>
+          <small>{jumpLabel}</small>
           <strong>{num(jump.after, 1)} cm</strong>
         </span>
         <em>{signed(jumpGain, 1, ' %')}</em>
@@ -63,10 +62,23 @@ const jumpGain = ((jump.after - jump.before) / jump.before) * 100;
 
 <style>
   .hero {
+    position: relative;
+    isolation: isolate;
     padding-top: calc(var(--header-h) + clamp(2rem, 1rem + 4vw, 5rem));
+    padding-bottom: clamp(2rem, 1.5rem + 2vw, 3.5rem);
+  }
+  /* Brillos de fons en una capa pròpia que s'esvaeix abans del final de la
+     secció: així no es veu cap tall on comença la següent. */
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
     background:
       radial-gradient(60rem 40rem at 85% 0%, var(--gray-0), transparent 70%),
-      var(--bg);
+      radial-gradient(40rem 30rem at 0% 75%, rgb(130 175 118 / 0.12), transparent 70%);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 16rem), transparent);
   }
   .hero__grid {
     display: grid;
@@ -77,7 +89,7 @@ const jumpGain = ((jump.after - jump.before) / jump.before) * 100;
 
   .hero__text { display: grid; gap: 1.5rem; justify-items: start; }
   .hero__title { max-width: 11ch; line-height: 0.92; }
-  .hero__title em { font-style: normal; color: var(--fg-3); }
+  .hero__title em { font-style: normal; color: var(--accent-ink); }
   .hero__lead { max-width: 33rem; }
   .hero__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
 

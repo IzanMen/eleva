@@ -1,39 +1,44 @@
 ---
-title: "Entrenament basat en la velocitat (VBT): guia per a esportistes"
-metaTitle: "Entrenament basat en la velocitat (VBT): guia"
-description: "Com funciona l'entrenament basat en la velocitat, per què és més precís que el percentatge de l'1RM i com aplicar-lo per guanyar força sense acumular fatiga."
-category: Rendiment
-image: ../../assets/images/strength-squat.jpg
-imageAlt: Esportista preparant una sentadeta amb barra a la sala de força
+title: "Com planificar la preparació per a una competició"
+metaTitle: "Com planificar la preparació per a una competició"
+description: "Periodització pas a pas: com organitzar les setmanes prèvies a una competició, quan baixar la càrrega i com arribar al dia D en el teu millor moment."
+category: planning
+image: ../../../assets/images/sport-cycling.jpg
+imageAlt: Grup de ciclistes competint en una cursa en carretera
 author: jordi-ferrer
-published: 2026-09-02
-updated: 2026-11-05
+published: 2026-11-18
 keywords:
-  primary: entrenament basat en la velocitat
-  secondary: [VBT, encoder lineal, perfil força-velocitat, 1RM estimat]
-services: [preparacio-fisica]
+  primary: planificar preparació competició
+  secondary: [periodització esportiva, tapering, puesta a punt competició, pla d'entrenament per a competició]
+services: [preparacio-fisica, valoracio-rendiment]
 ---
 
 Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.
 
-## Què és el VBT
+## Comença pel dia D i compta enrere
 
 Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo. Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit.
 
-## Per què la velocitat diu més que el pes
+## Les fases de la preparació
 
 Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.
 
-## El perfil força–velocitat
+### Acumulació
 
 Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo. Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit.
+
+### Transformació
 
 Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.
 
-## Pèrdua de velocitat i fatiga
+### Realització i tapering
 
 Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo. Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit.
+
+## Errors habituals les últimes setmanes
+
+Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.
 
 ## Conclusió
 
-Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.
+Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo. Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit.

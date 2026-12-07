@@ -6,6 +6,7 @@
  */
 import SectionHeader from '@/components/ui/SectionHeader.astro';
 import Icon from '@/components/ui/Icon.astro';
+import { useI18n } from '@/i18n';
 
 interface Props {
   faqs: { q: string; a: string }[];
@@ -15,10 +16,11 @@ interface Props {
   group?: string;
   class?: string;
 }
+const { t } = useI18n(Astro);
 const {
   faqs,
-  title = 'Preguntes freqüents',
-  eyebrow = 'Dubtes',
+  title = t.faq.title,
+  eyebrow = t.faq.eyebrow,
   lead,
   group = 'faq',
   class: className,

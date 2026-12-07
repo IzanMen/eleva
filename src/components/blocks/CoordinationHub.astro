@@ -8,11 +8,13 @@
  *   Un pols viatja cap al centre → la informació conflueix en una sola persona.
  * Cap línia travessa el nucli: el centre queda net, com l'esportista al mig de tot.
  */
-import { getCollection } from 'astro:content';
+import { getTeam } from '@/lib/content';
+import { useI18n } from '@/i18n';
 import Logo from '@/components/ui/Logo.astro';
 import { arcPath } from '@/lib/chart';
 
-const team = (await getCollection('team')).sort((a, b) => a.data.order - b.data.order).slice(0, 4);
+const { t, locale } = useI18n(Astro);
+const team = (await getTeam(locale)).slice(0, 4);
 
 const C = 200; // centre del viewBox
 const R_NODE = 150; // òrbita dels especialistes
@@ -31,7 +33,7 @@ const spokes = angles.map((a) => ({ from: polar(a, R_NODE), to: polar(a, R_HALO)
 
 <figure
   class="hub"
-  aria-label={`Coordinació: ${team.map((t) => t.data.role).join(', ')} comparteixen dades i treballen sobre un únic pla per a l'esportista.`}
+  aria-label={t.coordination.aria(team.map((m) => m.role).join(', '))}
 >
   <svg viewBox="0 0 400 400" aria-hidden="true" class="hub__svg">
     <circle cx={C} cy={C} r={R_NODE} class="orbit"></circle>
@@ -53,16 +55,16 @@ const spokes = angles.map((a) => ({ from: polar(a, R_NODE), to: polar(a, R_HALO)
 
   <div class="hub__core">
     <Logo variant="mark" />
-    <strong>Un esportista</strong>
-    <span>Un sol pla</span>
+    <strong>{t.coordination.athlete}</strong>
+    <span>{t.coordination.plan}</span>
   </div>
 
   {
-    team.map((t, i) => {
+    team.map((m, i) => {
       const p = polar(angles[i], R_NODE);
       return (
         <span class="hub__node" style={`left:${(p.x / 400) * 100}%;top:${(p.y / 400) * 100}%`}>
-          {t.data.role}
+          {m.role}
         </span>
       );
     })
@@ -107,7 +109,7 @@ const spokes = angles.map((a) => ({ from: polar(a, R_NODE), to: polar(a, R_HALO)
     font-size: 0.8125rem;
     color: var(--fg-2);
   }
-  .hub__core :global(.logo__mark) { width: 2.5rem; height: 2.5rem; margin-bottom: 0.45rem; }
+  .hub__core :global(.logo-mark) { width: 2.5rem; height: 2.5rem; margin-bottom: 0.45rem; }
   .hub__core strong { font-size: 1rem; letter-spacing: -0.02em; color: var(--fg); }
 
   @media (max-width: 30rem) {

@@ -8,33 +8,31 @@ import SectionHeader from '@/components/ui/SectionHeader.astro';
 import Icon from '@/components/ui/Icon.astro';
 import type { IconName } from '@/components/ui/icons';
 import { SITE, telHref, mailHref, whatsappHref } from '@/config/site';
+import { useI18n } from '@/i18n';
 
+const { t, path } = useI18n(Astro);
+const p = t.pages.contact;
 const crumbs = [
-  { name: 'Inici', path: '/' },
-  { name: 'Contacte', path: '/contacte/' },
+  { name: t.nav.labels.home, path: path('home') },
+  { name: t.nav.labels.contact, path: path('contact') },
 ];
 const socials = (Object.entries(SITE.social) as [IconName, string][]).filter(([, u]) => u);
 const CHANNELS = [
-  { icon: 'phone', label: 'Telèfon', value: SITE.contact.phoneDisplay, href: telHref, ext: false },
-  { icon: 'whatsapp', label: 'WhatsApp', value: 'Escriu-nos', href: whatsappHref, ext: true },
-  { icon: 'mail', label: 'Correu', value: SITE.contact.email, href: mailHref, ext: false },
+  { icon: 'phone', label: p.channels.phone, value: SITE.contact.phoneDisplay, href: telHref, ext: false },
+  { icon: 'whatsapp', label: p.channels.whatsapp, value: p.channels.whatsappValue, href: whatsappHref, ext: true },
+  { icon: 'mail', label: p.channels.email, value: SITE.contact.email, href: mailHref, ext: false },
 ] as const;
 ---
 
 <BaseLayout
-  title={`Contacte i com arribar a ${SITE.name}`}
-  description={`Contacta amb ${SITE.name}, centre de rendiment esportiu a ${SITE.address.locality}: telèfon, WhatsApp, correu, horaris, ubicació i indicacions per arribar-hi.`}
+  title={p.title(SITE.name)}
+  description={p.description(SITE.name, SITE.address.locality)}
   crumbs={crumbs}
   pageType="ContactPage"
 >
-  <PageHero
-    crumbs={crumbs}
-    eyebrow="Contacte"
-    title="Parlem del teu <em>proper objectiu.</em>"
-    lead="Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."
-  />
+  <PageHero crumbs={crumbs} eyebrow={p.hero.eyebrow} title={p.hero.title} lead={p.hero.lead} />
 
-  <section class="section-tight" aria-label="Canals de contacte">
+  <section class="section-tight" aria-label={p.channelsAria}>
     <div class="container channels">
       <ul class="ch" role="list">
         {
@@ -52,9 +50,9 @@ const CHANNELS = [
         }
       </ul>
       <div class="hours">
-        <h2 class="hours__title"><Icon name="clock" size={18} /> Horari d'atenció</h2>
+        <h2 class="hours__title"><Icon name="clock" size={18} /> {p.hours}</h2>
         <dl>
-          {SITE.hoursDisplay.map((h) => <div><dt>{h.label}</dt><dd class="num">{h.value}</dd></div>)}
+          {t.site.hours.map((h) => <div><dt>{h.label}</dt><dd class="num">{h.value}</dd></div>)}
         </dl>
       </div>
     </div>
@@ -62,13 +60,8 @@ const CHANNELS = [
 
   <section class="section" aria-labelledby="form-title">
     <div class="container form-wrap">
-      <SectionHeader
-        eyebrow="Consultes generals"
-        title="Escriu-nos. <em>Et responem aviat.</em>"
-        lead="Per reservar una valoració, fes servir el formulari de primera visita: és més ràpid."
-        id="form-title"
-      >
-        <a class="link" href="/primera-visita/">Anar a primera visita <Icon name="arrowRight" size={16} /></a>
+      <SectionHeader eyebrow={p.form.eyebrow} title={p.form.title} lead={p.form.lead} id="form-title">
+        <a class="link" href={path('visit')}>{p.form.link} <Icon name="arrowRight" size={16} /></a>
       </SectionHeader>
       <div class="form-card">
         <ContactForm />
@@ -78,8 +71,8 @@ const CHANNELS = [
 
   <section class="section-tight" aria-labelledby="loc-title" id="ubicacio">
     <div class="container">
-      <SectionHeader eyebrow="Ubicació" title="Com arribar <em>al centre.</em>" id="loc-title" />
-      <LocationBlock headingLevel="h3" title="Accés i aparcament" />
+      <SectionHeader eyebrow={p.location.eyebrow} title={p.location.title} id="loc-title" />
+      <LocationBlock headingLevel="h3" title={p.location.blockTitle} />
     </div>
   </section>
 
@@ -87,7 +80,7 @@ const CHANNELS = [
     socials.length > 0 && (
       <section class="section" aria-labelledby="social-title">
         <div class="container">
-          <SectionHeader eyebrow="Xarxes socials" title="Segueix el dia a dia <em>d'ELEVA.</em>" id="social-title" />
+          <SectionHeader eyebrow={p.social.eyebrow} title={p.social.title} id="social-title" />
           <ul class="social" role="list">
             {socials.map(([name, url]) => (
               <li>

@@ -1,0 +1,143 @@
+---
+/**
+ * EQUIP I CENTRE · Confiança i SEO local.
+ * Cada professional = node Person enllaçat al negoci (autoria dels articles).
+ * Ubicació i accés = senyals locals coherents amb el NAP de site.ts.
+ */
+import { getImage } from 'astro:assets';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/blocks/PageHero.astro';
+import FeatureGrid from '@/components/blocks/FeatureGrid.astro';
+import TeamGrid from '@/components/blocks/TeamGrid.astro';
+import CoordinationHub from '@/components/blocks/CoordinationHub.astro';
+import Facilities from '@/components/blocks/Facilities.astro';
+import EquipmentList from '@/components/blocks/EquipmentList.astro';
+import LocationBlock from '@/components/blocks/LocationBlock.astro';
+import CtaFinal from '@/components/blocks/CtaFinal.astro';
+import SectionHeader from '@/components/ui/SectionHeader.astro';
+import Button from '@/components/ui/Button.astro';
+import type { IconName } from '@/components/ui/icons';
+import { personNode, abs } from '@/lib/schema';
+import { getTeam } from '@/lib/content';
+import { SITE } from '@/config/site';
+import { useI18n } from '@/i18n';
+import heroImg from '@/assets/images/facility-hall.jpg';
+
+const { t, locale, path } = useI18n(Astro);
+const p = t.pages.team;
+const site = Astro.site!;
+const team = await getTeam(locale);
+const people = await Promise.all(
+  team.map(async (m) => {
+    const img = await getImage({ src: m.image, width: 600, format: 'jpg', layout: 'none' });
+    return personNode(site, locale, {
+      key: m.key,
+      name: m.name,
+      role: m.role,
+      credentials: m.credentials,
+      specialties: m.specialties,
+      image: abs(site, img.src),
+    });
+  }),
+);
+
+const crumbs = [
+  { name: t.nav.labels.home, path: path('home') },
+  { name: t.nav.labels.team, path: path('team') },
+];
+
+const VALUE_ICONS: IconName[] = ['chart', 'heart', 'shield', 'sparkle'];
+const VALUES = p.values.items.map((it, i) => ({ ...it, icon: VALUE_ICONS[i] }));
+---
+
+<BaseLayout
+  title={p.title}
+  description={p.description(SITE.address.locality)}
+  crumbs={crumbs}
+  pageType="AboutPage"
+  image={heroImg}
+  imageAlt={p.imageAlt}
+  schema={people}
+>
+  <PageHero crumbs={crumbs} eyebrow={p.hero.eyebrow} title={p.hero.title} lead={p.hero.lead} image={heroImg} imageAlt={p.heroImageAlt} />
+
+  <!-- Presentació, origen i projecte -->
+  <section class="section" aria-labelledby="origen-title">
+    <div class="container story">
+      <SectionHeader eyebrow={p.story.eyebrow} title={p.story.title} id="origen-title" />
+      <div class="story__text prose">
+        {p.story.paragraphs.map((para) => <p>{para}</p>)}
+        <dl class="story__facts num">
+          <div><dt>{p.story.founded}</dt><dd>{SITE.foundingDate}</dd></div>
+          <div><dt>{p.story.specialists}</dt><dd>{team.length}</dd></div>
+          <div><dt>{p.story.area}</dt><dd>400 m²</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- Filosofia i valors -->
+  <section class="section-tight" aria-labelledby="valors-title">
+    <div class="container">
+      <SectionHeader eyebrow={p.values.eyebrow} title={p.values.title} id="valors-title" />
+      <FeatureGrid items={VALUES} columns={4} />
+    </div>
+  </section>
+
+  <!-- Equip professional -->
+  <section class="section" aria-labelledby="equip-title" id="equip">
+    <div class="container">
+      <SectionHeader eyebrow={p.people.eyebrow} title={p.people.title} lead={p.people.lead} id="equip-title" />
+      <TeamGrid variant="grid" />
+    </div>
+  </section>
+
+  <!-- Col·laboració -->
+  <section class="section" aria-labelledby="collab-title">
+    <div class="container story">
+      <SectionHeader eyebrow={p.collab.eyebrow} title={p.collab.title} lead={p.collab.lead} id="collab-title">
+        <Button href={`${path('method')}#coordinacio`} variant="ghost" icon="arrowRight">{p.collab.link}</Button>
+      </SectionHeader>
+      <CoordinationHub />
+    </div>
+  </section>
+
+  <!-- Espais -->
+  <section class="section" aria-labelledby="espais-title" id="espais">
+    <div class="container">
+      <SectionHeader eyebrow={p.spaces.eyebrow} title={p.spaces.title} lead={p.spaces.lead} id="espais-title" />
+      <Facilities />
+    </div>
+  </section>
+
+  <!-- Equipament destacat -->
+  <section class="section-tight" aria-labelledby="equipament-title">
+    <div class="container">
+      <SectionHeader eyebrow={p.equipment.eyebrow} title={p.equipment.title} id="equipament-title">
+        <Button href={`${path('method')}#tecnologia`} variant="ghost" icon="arrowRight">{p.equipment.link}</Button>
+      </SectionHeader>
+      <EquipmentList />
+    </div>
+  </section>
+
+  <!-- Ubicació -->
+  <section class="section" aria-labelledby="ubicacio-title" id="ubicacio">
+    <div class="container">
+      <SectionHeader eyebrow={p.location.eyebrow} title={p.location.title(SITE.address.locality)} id="ubicacio-title" />
+      <LocationBlock headingLevel="h3" />
+    </div>
+  </section>
+
+  <CtaFinal />
+</BaseLayout>
+
+<style>
+  .story { display: grid; grid-template-columns: 1fr 1.2fr; gap: clamp(2rem, 1rem + 4vw, 6rem); align-items: center; }
+  .story__facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+  .story__facts div { display: flex; flex-direction: column-reverse; }
+  .story__facts dt { font-size: 0.8125rem; color: var(--fg-2); }
+  .story__facts dd { font-size: 2rem; font-weight: 650; letter-spacing: -0.04em; color: var(--fg); }
+  @media (max-width: 60rem) {
+    .story { grid-template-columns: 1fr; }
+  }
+</style>

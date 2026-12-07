@@ -1,57 +1,7 @@
 [
-  {
-    "id": "jordi-ferrer",
-    "name": "Jordi Ferrer",
-    "role": "Director i preparador físic",
-    "image": "../assets/images/team-01.jpg",
-    "order": 1,
-    "credentials": ["Grau en CAFE", "Màster en Alt Rendiment Esportiu", "CSCS"],
-    "specialties": ["Preparació física", "Periodització", "Entrenament basat en la velocitat"],
-    "bio": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
-    "services": ["preparacio-fisica", "valoracio-rendiment"]
-  },
-  {
-    "id": "laia-vidal",
-    "name": "Laia Vidal",
-    "role": "Fisioterapeuta esportiva",
-    "image": "../assets/images/team-02.jpg",
-    "order": 2,
-    "credentials": ["Grau en Fisioteràpia", "Màster en Fisioteràpia Esportiva"],
-    "specialties": ["Fisioteràpia esportiva", "Prevenció de lesions", "Teràpia manual"],
-    "bio": "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
-    "services": ["fisioterapia-esportiva", "readaptacio-lesions"]
-  },
-  {
-    "id": "marc-soler",
-    "name": "Marc Soler",
-    "role": "Readaptador esportiu",
-    "image": "../assets/images/team-03.jpg",
-    "order": 3,
-    "credentials": ["Grau en CAFE", "Màster en Readaptació de Lesions"],
-    "specialties": ["Readaptació de lesions", "Retorn a l'esport", "Força excèntrica"],
-    "bio": "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.",
-    "services": ["readaptacio-lesions", "preparacio-fisica"]
-  },
-  {
-    "id": "nuria-camps",
-    "name": "Núria Camps",
-    "role": "Científica de l'esport",
-    "image": "../assets/images/team-04.jpg",
-    "order": 4,
-    "credentials": ["Doctora en Ciències de l'Esport", "Especialista en biomecànica"],
-    "specialties": ["Valoració funcional", "Biomecànica", "Anàlisi de dades"],
-    "bio": "Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
-    "services": ["valoracio-rendiment"]
-  },
-  {
-    "id": "pau-riera",
-    "name": "Pau Riera",
-    "role": "Entrenador personal",
-    "image": "../assets/images/team-05.jpg",
-    "order": 5,
-    "credentials": ["TSEAS", "Grau en CAFE"],
-    "specialties": ["Entrenament personal", "Running", "Força funcional"],
-    "bio": "Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium.",
-    "services": ["entrenament-personal"]
-  }
+  {"id": "jordi-ferrer", "name": "Jordi Ferrer", "image": "../assets/images/team-01.jpg", "order": 1, "services": ["preparacio-fisica", "valoracio-rendiment"], "ca": {"role": "Director i preparador físic", "credentials": ["Grau en CAFE", "Màster en Alt Rendiment Esportiu", "CSCS"], "specialties": ["Preparació física", "Periodització", "Entrenament basat en la velocitat"], "bio": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."}, "es": {"role": "Director y preparador físico", "credentials": ["Grado en CAFD", "Máster en Alto Rendimiento Deportivo", "CSCS"], "specialties": ["Preparación física", "Periodización", "Entrenamiento basado en la velocidad"], "bio": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."}},
+  {"id": "laia-vidal", "name": "Laia Vidal", "image": "../assets/images/team-02.jpg", "order": 2, "services": ["fisioterapia-esportiva", "readaptacio-lesions"], "ca": {"role": "Fisioterapeuta esportiva", "credentials": ["Grau en Fisioteràpia", "Màster en Fisioteràpia Esportiva"], "specialties": ["Fisioteràpia esportiva", "Prevenció de lesions", "Teràpia manual"], "bio": "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat."}, "es": {"role": "Fisioterapeuta deportiva", "credentials": ["Grado en Fisioterapia", "Máster en Fisioterapia Deportiva"], "specialties": ["Fisioterapia deportiva", "Prevención de lesiones", "Terapia manual"], "bio": "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat."}},
+  {"id": "marc-soler", "name": "Marc Soler", "image": "../assets/images/team-03.jpg", "order": 3, "services": ["readaptacio-lesions", "preparacio-fisica"], "ca": {"role": "Readaptador esportiu", "credentials": ["Grau en CAFE", "Màster en Readaptació de Lesions"], "specialties": ["Readaptació de lesions", "Retorn a l'esport", "Força excèntrica"], "bio": "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur."}, "es": {"role": "Readaptador deportivo", "credentials": ["Grado en CAFD", "Máster en Readaptación de Lesiones"], "specialties": ["Readaptación de lesiones", "Vuelta al deporte", "Fuerza excéntrica"], "bio": "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur."}},
+  {"id": "nuria-camps", "name": "Núria Camps", "image": "../assets/images/team-04.jpg", "order": 4, "services": ["valoracio-rendiment"], "ca": {"role": "Científica de l'esport", "credentials": ["Doctora en Ciències de l'Esport", "Especialista en biomecànica"], "specialties": ["Valoració funcional", "Biomecànica", "Anàlisi de dades"], "bio": "Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum."}, "es": {"role": "Científica del deporte", "credentials": ["Doctora en Ciencias del Deporte", "Especialista en biomecánica"], "specialties": ["Valoración funcional", "Biomecánica", "Análisis de datos"], "bio": "Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum."}},
+  {"id": "pau-riera", "name": "Pau Riera", "image": "../assets/images/team-05.jpg", "order": 5, "services": ["entrenament-personal"], "ca": {"role": "Entrenador personal", "credentials": ["TSEAS", "Grau en CAFE"], "specialties": ["Entrenament personal", "Running", "Força funcional"], "bio": "Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium."}, "es": {"role": "Entrenador personal", "credentials": ["TSEAS", "Grado en CAFD"], "specialties": ["Entrenamiento personal", "Running", "Fuerza funcional"], "bio": "Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium."}}
 ]

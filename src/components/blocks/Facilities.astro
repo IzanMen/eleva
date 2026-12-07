@@ -6,6 +6,7 @@ import lab from '@/assets/images/assessment-screen.jpg';
 import physio from '@/assets/images/physio-hands.jpg';
 import track from '@/assets/images/facility-dark.jpg';
 import strength from '@/assets/images/facility-dumbbells.jpg';
+import { useI18n } from '@/i18n';
 
 interface Props {
   headingLevel?: 'h3' | 'h2';
@@ -13,14 +14,17 @@ interface Props {
 const { headingLevel = 'h3' } = Astro.props;
 const H = headingLevel;
 
-// TODO: superfícies reals quan hi hagi plànols.
-const SPACES = [
-  { name: 'Sala de força i potència', use: 'Plataformes, racks i encoders', size: '220 m²', img: hall, alt: 'Sala de força amb racks i plataformes d’halterofília', cls: 'sp--wide' },
-  { name: 'Laboratori de valoració', use: 'Proves de rendiment i anàlisi', size: '45 m²', img: lab, alt: 'Laboratori de valoració amb pantalla de dades', cls: '' },
-  { name: 'Zona de fisioteràpia', use: 'Tractament i prevenció', size: '3 boxs', img: physio, alt: 'Box de fisioteràpia esportiva', cls: '' },
-  { name: 'Carril de sprint', use: 'Velocitat i canvis de direcció', size: '30 m', img: track, alt: 'Zona d’entrenament amb terra tècnic', cls: '' },
-  { name: 'Zona de readaptació', use: 'Retorn a l’esport per fases', size: '80 m²', img: strength, alt: 'Zona d’entrenament amb manuelles', cls: '' },
+const { t } = useI18n(Astro);
+
+// TODO: superfícies reals quan hi hagi plànols (textos a t.facilities.spaces).
+const IMAGES = [
+  { img: hall, cls: 'sp--wide' },
+  { img: lab, cls: '' },
+  { img: physio, cls: '' },
+  { img: track, cls: '' },
+  { img: strength, cls: '' },
 ];
+const SPACES = t.facilities.spaces.map((s, i) => ({ ...s, ...IMAGES[i] }));
 ---
 
 <ul class="spaces" role="list">

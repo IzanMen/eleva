@@ -6,7 +6,7 @@
 import type { APIRoute } from 'astro';
 
 export const GET: APIRoute = ({ site }) => {
-  const sitemap = new URL('/sitemap-index.xml', site).href;
+  const sitemap = new URL('/sitemap.xml', site).href;
   const body = [
     'User-agent: *',
     'Allow: /',

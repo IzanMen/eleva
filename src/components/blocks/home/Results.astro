@@ -7,20 +7,18 @@
 import SectionHeader from '@/components/ui/SectionHeader.astro';
 import ProgressBoard from '@/components/widgets/ProgressBoard.astro';
 import AsymmetryBar from '@/components/widgets/AsymmetryBar.astro';
+import { useI18n } from '@/i18n';
 
-const TESTIMONIALS = [
-  { quote: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.', who: 'Esportista 01', sport: 'Atletisme · 400 m' },
-  { quote: 'Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat duis aute.', who: 'Esportista 02', sport: 'Triatló' },
-  { quote: 'Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur excepteur sint.', who: 'Esportista 03', sport: 'Futbol · readaptació LCA' },
-];
+const { t } = useI18n(Astro);
+const r = t.results;
 ---
 
 <section class="section results" aria-labelledby="results-title">
   <div class="container">
     <SectionHeader
-      eyebrow="Resultats"
-      title="Progrés que <em>es pot mesurar.</em>"
-      lead="Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."
+      eyebrow={r.eyebrow}
+      title={r.title}
+      lead={r.lead}
       id="results-title"
     />
     <div class="results__grid">
@@ -29,13 +27,13 @@ const TESTIMONIALS = [
         <AsymmetryBar class="reveal" />
         <ul class="quotes" role="list">
           {
-            TESTIMONIALS.map((t) => (
+            r.testimonials.map((q) => (
               <li class="quote reveal">
                 <blockquote>
-                  <p>“{t.quote}”</p>
+                  <p>“{q.quote}”</p>
                 </blockquote>
                 <p class="quote__who">
-                  <strong>{t.who}</strong> · {t.sport}
+                  <strong>{q.who}</strong> · {q.sport}
                 </p>
               </li>
             ))

@@ -1,10 +1,13 @@
 /**
  * Arquitectura de la informació. L'ordre i l'etiqueta de cada entrada són
  * decisions de SEO: els textos d'enllaç intern són senyals de rellevància.
+ * Les etiquetes surten del diccionari; les URL, del mapa de rutes.
  */
 import type { IconName } from '@/components/ui/icons';
+import { getDict, pagePath, type Locale, type PageKey } from '@/i18n';
 
 export interface NavItem {
+  page: PageKey;
   href: string;
   label: string;
   /** Etiqueta curta per a la barra de pestanyes mòbil. */
@@ -12,30 +15,37 @@ export interface NavItem {
   icon: IconName;
 }
 
-export const PRIMARY_NAV: NavItem[] = [
-  { href: '/', label: 'Inici', short: 'Inici', icon: 'home' },
-  { href: '/serveis/', label: 'Serveis', short: 'Serveis', icon: 'grid' },
-  { href: '/metodologia/', label: 'Metodologia', short: 'Mètode', icon: 'pulse' },
-  { href: '/equip-i-centre/', label: 'Equip i centre', short: 'Centre', icon: 'team' },
-  { href: '/guies/', label: 'Guies', short: 'Guies', icon: 'book' },
-  { href: '/contacte/', label: 'Contacte', short: 'Contacte', icon: 'chat' },
+const PRIMARY: { page: keyof ReturnType<typeof getDict>['nav']['short']; icon: IconName }[] = [
+  { page: 'home', icon: 'home' },
+  { page: 'services', icon: 'grid' },
+  { page: 'method', icon: 'pulse' },
+  { page: 'team', icon: 'team' },
+  { page: 'guides', icon: 'book' },
+  { page: 'contact', icon: 'chat' },
 ];
 
 /** Barra de pestanyes inferior (mòbil): 4 destinacions + reserva. */
-export const TAB_NAV: NavItem[] = PRIMARY_NAV.filter((i) =>
-  ['/', '/serveis/', '/metodologia/', '/equip-i-centre/'].includes(i.href),
-);
+const TABS: PageKey[] = ['home', 'services', 'method', 'team'];
 
-export const CTA_NAV = { href: '/primera-visita/', label: 'Primera visita' } as const;
-
-export const LEGAL_NAV = [
-  { href: '/avis-legal/', label: 'Avís legal' },
-  { href: '/privacitat/', label: 'Privacitat' },
-  { href: '/cookies/', label: 'Cookies' },
-];
+export function getNav(locale: Locale) {
+  const t = getDict(locale).nav;
+  const primary: NavItem[] = PRIMARY.map(({ page, icon }) => ({
+    page,
+    icon,
+    href: pagePath(locale, page),
+    label: t.labels[page],
+    short: t.short[page],
+  }));
+  return {
+    primary,
+    tabs: primary.filter((i) => TABS.includes(i.page)),
+    cta: { href: pagePath(locale, 'visit'), label: t.labels.visit },
+    legal: (['legalNotice', 'privacy', 'cookies'] as const).map((page) => ({ href: pagePath(locale, page), label: t.labels[page] })),
+  };
+}
 
 /** Retorna true si `href` és la secció activa per a `pathname`. */
-export function isActive(href: string, pathname: string): boolean {
-  if (href === '/') return pathname === '/';
+export function isActive(href: string, pathname: string, home: string): boolean {
+  if (href === home) return pathname === home;
   return pathname.startsWith(href);
 }

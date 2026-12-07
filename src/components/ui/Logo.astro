@@ -1,49 +1,51 @@
 ---
 /**
- * Marca provisional d'ELEVA (v1).
- * El símbol és el mateix traç que el "perfil d'elevació" que recorre el web:
- * un camí ascendent amb petites recuperacions (descàrregues) que acaba al cim,
- * el dia de la competició. Marca i producte expliquen la mateixa idea.
+ * Logotip d'ELEVA.
+ *  - full:   logotip "ELEVA" (capçalera).
+ *  - lockup: logotip + "By Clínica Activa" (peu).
+ *  - mark:   isotip, el monograma VA dins del cercle verd.
+ * El color del logotip surt de --logo-fg (per defecte el text; verd en seccions fosques).
  */
+import { WORDMARK, BADGE } from './brand';
+
 interface Props {
-  variant?: 'full' | 'mark';
+  variant?: 'full' | 'lockup' | 'mark';
   class?: string;
 }
 const { variant = 'full', class: className } = Astro.props;
 ---
 
-<span class:list={['logo', className]}>
-  <svg class="logo__mark" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
-    <rect width="32" height="32" rx="9" fill="currentColor"></rect>
-    <path
-      d="M6.5 23.5 11 19.5l3 1.75 4.75-7 3 1.5 3.75-6.25"
-      fill="none"
-      stroke="var(--logo-ink, #fff)"
-      stroke-width="2.4"
-      stroke-linecap="round"
-      stroke-linejoin="round"></path>
-    <circle cx="25.5" cy="9.5" r="2.4" fill="var(--logo-ink, #fff)"></circle>
-  </svg>
-  {variant === 'full' && <span class="logo__word">ELEVA</span>}
-</span>
+{
+  variant === 'mark' ? (
+    <svg class:list={['logo-mark', className]} viewBox={BADGE.viewBox} aria-hidden="true">
+      <circle cx={BADGE.cx} cy={BADGE.cy} r={BADGE.r} fill="var(--brand-500)" />
+      <path d={BADGE.d} fill="#000" />
+    </svg>
+  ) : (
+    <span class:list={['logo', `logo--${variant}`, className]}>
+      <svg class="logo__word" viewBox={WORDMARK.viewBox} role="img" aria-label="ELEVA">
+        <path d={WORDMARK.d} fill="currentColor" />
+      </svg>
+      {variant === 'lockup' && <span class="logo__by">By Clínica Activa</span>}
+    </span>
+  )
+}
 
 <style>
   .logo {
     display: inline-flex;
+    flex-direction: column;
     align-items: center;
-    gap: 0.55rem;
-    color: var(--fg);
-    --logo-ink: var(--bg-elevated);
+    gap: 0.45em;
+    color: var(--logo-fg, var(--fg));
   }
-  .logo__mark {
-    width: 1.75rem;
-    height: 1.75rem;
-    corner-shape: squircle;
+  .logo__word { height: 1.125rem; width: auto; }
+  .logo--lockup .logo__word { height: 1.75rem; }
+  .logo__by {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    line-height: 1;
   }
-  .logo__word {
-    font-size: 1.0625rem;
-    font-weight: 700;
-    letter-spacing: 0.18em;
-    margin-right: -0.18em;
-  }
+  .logo-mark { width: 1.75rem; height: 1.75rem; flex: none; }
 </style>

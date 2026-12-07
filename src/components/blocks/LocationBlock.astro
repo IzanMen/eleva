@@ -6,28 +6,28 @@
  */
 import Icon from '@/components/ui/Icon.astro';
 import Button from '@/components/ui/Button.astro';
+import type { IconName } from '@/components/ui/icons';
 import { SITE, fullAddress } from '@/config/site';
+import { useI18n } from '@/i18n';
 
 interface Props {
   headingLevel?: 'h2' | 'h3';
   title?: string;
 }
-const { headingLevel = 'h2', title = 'Com arribar-hi' } = Astro.props;
+const { t } = useI18n(Astro);
+const { headingLevel = 'h2', title = t.location.title } = Astro.props;
 const H = headingLevel;
 
-// TODO: accessos reals.
-const ACCESS = [
-  { icon: 'train', title: 'Transport públic', text: 'Metro L0 · Parada Lorem (3 min a peu). Bus 00, 00.' },
-  { icon: 'car', title: 'Aparcament', text: 'Pàrquing públic a 100 m. Zona blava al carrer.' },
-  { icon: 'shield', title: 'Accessibilitat', text: 'Accés sense graons i ascensor fins a totes les zones.' },
-] as const;
+// TODO: accessos reals (textos a t.location.access).
+const ICONS: IconName[] = ['train', 'car', 'shield'];
+const ACCESS = t.location.access.map((a, i) => ({ ...a, icon: ICONS[i] }));
 ---
 
 <div class="loc">
   <div class="loc__map">
     <iframe
       src={SITE.mapsEmbed}
-      title={`Mapa de Google Maps: ${SITE.name}, ${fullAddress}`}
+      title={t.location.mapTitle(`${SITE.name}, ${fullAddress}`)}
       loading="lazy"
       referrerpolicy="no-referrer-when-downgrade"
       allowfullscreen
@@ -56,7 +56,7 @@ const ACCESS = [
         ))
       }
     </ul>
-    <Button href={SITE.mapsUrl} variant="secondary" icon="arrowUpRight" rel="noopener" target="_blank">Com arribar</Button>
+    <Button href={SITE.mapsUrl} variant="secondary" icon="arrowUpRight" rel="noopener" target="_blank">{t.location.directions}</Button>
   </div>
 </div>
 

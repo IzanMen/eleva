@@ -5,7 +5,7 @@
  */
 import Widget from './Widget.astro';
 import { PROGRESS, MACROCYCLE } from '@/data/performance';
-import { num, signed } from '@/lib/format';
+import { useI18n } from '@/i18n';
 
 interface Props {
   surface?: 'solid' | 'glass';
@@ -13,17 +13,20 @@ interface Props {
   class?: string;
 }
 const { surface = 'solid', level = 'h3', class: className } = Astro.props;
+const { t, fmt } = useI18n(Astro);
+const { num, signed } = fmt;
+const S = t.widgets.elevation.weekShort;
 const [first, , third] = MACROCYCLE.assessments;
 
 const rows = PROGRESS.map((p) => {
   const change = ((p.after - p.before) / p.before) * 100;
   const improved = p.better === 'higher' ? change > 0 : change < 0;
   const max = Math.max(p.before, p.after);
-  return { ...p, change, improved, wBefore: (p.before / max) * 100, wAfter: (p.after / max) * 100 };
+  return { ...p, label: t.data.progress[p.key], change, improved, wBefore: (p.before / max) * 100, wAfter: (p.after / max) * 100 };
 });
 ---
 
-<Widget title="Progrés entre valoracions" icon="chart" meta={`S${first} → S${third}`} {surface} {level} class={className}>
+<Widget title={t.widgets.progress.title} icon="chart" meta={`${S}${first} → ${S}${third}`} {surface} {level} class={className}>
   <ul class="pb" role="list">
     {
       rows.map((r) => (
@@ -40,7 +43,7 @@ const rows = PROGRESS.map((p) => {
           </div>
           <p class="pb__vals num">
             <span>{num(r.before, r.decimals)}</span>
-            <span aria-label="a">→</span>
+            <span aria-label={t.widgets.progress.to}>→</span>
             <strong>{num(r.after, r.decimals)}</strong> <small>{r.unit}</small>
           </p>
         </li>

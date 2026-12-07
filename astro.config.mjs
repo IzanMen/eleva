@@ -1,15 +1,11 @@
 // @ts-check
 import { defineConfig, fontProviders } from 'astro/config';
-import sitemap from '@astrojs/sitemap';
 
 /**
  * Domini canònic de producció. Tota URL absoluta (canonical, hreflang, Open Graph,
  * JSON-LD, sitemap, robots) en deriva. Canvia'l aquí i només aquí.
  */
 const SITE_URL = 'https://www.eleva.cat';
-
-/** Rutes que existeixen però no han d'aparèixer al sitemap (noindex). */
-const NOINDEX = ['/avis-legal/', '/privacitat/', '/cookies/', '/404'];
 
 export default defineConfig({
   site: SITE_URL,
@@ -25,10 +21,11 @@ export default defineConfig({
 
   compressHTML: true,
 
-  // Preparat per a multiidioma: avui només català; afegir 'es' / 'en' aquí
-  // i a src/i18n/locales.ts activa hreflang i sitemap alternatius.
+  // Multiidioma: català (principal, sense prefix) i castellà (/es/).
+  // La font de veritat és src/i18n/config.ts; aquesta llista n'és un reflex.
+  // Les rutes, hreflang i el sitemap (src/pages/sitemap.xml.ts) es generen sols.
   i18n: {
-    locales: ['ca'],
+    locales: ['ca', 'es'],
     defaultLocale: 'ca',
     routing: { prefixDefaultLocale: false },
   },
@@ -58,21 +55,5 @@ export default defineConfig({
         ],
       },
     },
-  ],
-
-  integrations: [
-    sitemap({
-      filter: (page) => !NOINDEX.some((path) => page.endsWith(path)),
-      i18n: { defaultLocale: 'ca', locales: { ca: 'ca-ES' } },
-      serialize(item) {
-        // Prioritats orientatives segons valor de negoci de cada pàgina.
-        const path = new URL(item.url).pathname;
-        item.changefreq = /** @type {any} */ (path.startsWith('/guies/') ? 'monthly' : 'weekly');
-        item.priority =
-          path === '/' ? 1 : path === '/primera-visita/' ? 0.9 : path.startsWith('/serveis/') ? 0.8 : 0.6;
-        item.lastmod = new Date().toISOString();
-        return item;
-      },
-    }),
   ],
 });

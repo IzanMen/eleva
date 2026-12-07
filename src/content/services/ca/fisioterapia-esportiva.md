@@ -7,7 +7,7 @@ summary: Tractament i prevenció coordinats amb el teu pla d'entrenament.
 serviceType: Fisioteràpia esportiva
 order: 3
 icon: hand
-image: ../../assets/images/physio-hands.jpg
+image: ../../../assets/images/physio-hands.jpg
 imageAlt: Fisioterapeuta treballant la musculatura de l'espatlla d'un esportista
 keywords:
   primary: fisioteràpia esportiva Barcelona

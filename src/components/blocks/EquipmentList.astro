@@ -2,7 +2,8 @@
 /** Equipament del centre: què és, precisió i què mesura. */
 import Icon from '@/components/ui/Icon.astro';
 import type { IconName } from '@/components/ui/icons';
-import { EQUIPMENT } from '@/data/performance';
+import { EQUIPMENT_ICONS } from '@/data/performance';
+import { useI18n } from '@/i18n';
 
 interface Props {
   headingLevel?: 'h3' | 'h4';
@@ -10,6 +11,8 @@ interface Props {
 }
 const { headingLevel = 'h3', class: className } = Astro.props;
 const H = headingLevel;
+const { t } = useI18n(Astro);
+const EQUIPMENT = t.data.equipment.map((e, i) => ({ ...e, icon: EQUIPMENT_ICONS[i] }));
 ---
 
 <ul class:list={['equip', className]} role="list">

@@ -1,14 +1,16 @@
 ---
 /** Ruta de navegació visible. Mateixes dades que el BreadcrumbList del JSON-LD. */
 import type { Crumb } from '@/lib/schema';
+import { useI18n } from '@/i18n';
 
 interface Props {
   crumbs: Crumb[];
 }
 const { crumbs } = Astro.props;
+const { t } = useI18n(Astro);
 ---
 
-<nav class="bc" aria-label="Ruta de navegació">
+<nav class="bc" aria-label={t.common.breadcrumbs}>
   <ol role="list">
     {
       crumbs.map((c, i) => (

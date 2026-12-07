@@ -13,70 +13,57 @@ import Faq from '@/components/blocks/Faq.astro';
 import SectionHeader from '@/components/ui/SectionHeader.astro';
 import Button from '@/components/ui/Button.astro';
 import Icon from '@/components/ui/Icon.astro';
+import type { IconName } from '@/components/ui/icons';
 import { getFaqs } from '@/lib/content';
 import { faqNode, abs } from '@/lib/schema';
 import { SITE, telHref, mailHref, whatsappHref } from '@/config/site';
-import { VARIABLE_COUNT } from '@/data/performance';
+import { useI18n } from '@/i18n';
 
-const faqs = await getFaqs({ topics: ['reserva'] });
-const url = abs(Astro.site!, '/primera-visita/');
+const { t, locale, path } = useI18n(Astro);
+const p = t.pages.visit;
+const faqs = await getFaqs(locale, { topics: ['reserva'] });
+const url = abs(Astro.site!, path('visit'));
 const crumbs = [
-  { name: 'Inici', path: '/' },
-  { name: 'Primera visita', path: '/primera-visita/' },
+  { name: t.nav.labels.home, path: path('home') },
+  { name: t.nav.labels.visit, path: path('visit') },
 ];
 
 // TODO: preu i condicions reals.
 const VISIT = [
-  { label: 'Durada', value: '90 min' },
-  { label: 'Variables', value: String(VARIABLE_COUNT) },
-  { label: 'Preu', value: '00 €' },
-  { label: 'Informe', value: 'Inclòs' },
+  { label: p.ticket.duration, value: '90 min' },
+  { label: p.ticket.variables, value: String(t.data.variables.flat().length) },
+  { label: p.ticket.price, value: '00 €' },
+  { label: p.ticket.report, value: p.ticket.included },
 ];
+const TRUST_ICONS: IconName[] = ['clock', 'shield', 'calendar'];
 ---
 
-<BaseLayout
-  title="Reserva la primera visita"
-  description="Reserva la teva primera valoració a ELEVA: 90 minuts de proves de rendiment, informe amb prioritats i proposta de pla. Et contestem en menys de 24 hores."
-  crumbs={crumbs}
-  schema={[faqNode(url, faqs)]}
->
-  <PageHero
-    crumbs={crumbs}
-    eyebrow="Primera visita"
-    title="El primer pas és <em>saber on ets.</em>"
-    lead="Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."
-  >
+<BaseLayout title={p.title} description={p.description} crumbs={crumbs} schema={[faqNode(url, faqs)]}>
+  <PageHero crumbs={crumbs} eyebrow={p.hero.eyebrow} title={p.hero.title} lead={p.hero.lead}>
     <Fragment slot="actions">
-      <Button href="#formulari" size="lg" icon="arrowDown">Omple la sol·licitud</Button>
-      <Button href={whatsappHref} size="lg" variant="glass" iconStart="whatsapp" rel="noopener" target="_blank">WhatsApp</Button>
+      <Button href="#formulari" size="lg" icon="arrowDown">{p.hero.fill}</Button>
+      <Button href={whatsappHref} size="lg" variant="glass" iconStart="whatsapp" rel="noopener" target="_blank">{t.common.whatsapp}</Button>
     </Fragment>
     <div slot="aside" class="ticket glass">
-      <p class="ticket__label">Primera valoració</p>
+      <p class="ticket__label">{p.ticket.label}</p>
       <dl class="ticket__grid num">
         {VISIT.map((v) => <div><dt>{v.label}</dt><dd>{v.value}</dd></div>)}
       </dl>
       <p class="ticket__note">
-        <Icon name="check" size={14} strokeWidth={2.5} /> Sense compromís de continuar
+        <Icon name="check" size={14} strokeWidth={2.5} /> {p.ticket.noCommitment}
       </p>
     </div>
   </PageHero>
 
-  <StartSteps showCta={false} title="Com funciona <em>la reserva.</em>" />
+  <StartSteps showCta={false} title={p.stepsTitle} />
 
   <!-- Formulari -->
   <section class="section" aria-labelledby="form-title">
     <div class="container booking">
       <div class="booking__intro">
-        <SectionHeader
-          eyebrow="Sol·licitud"
-          title="Explica'ns <em>el teu objectiu.</em>"
-          lead="Dos minuts. Et truquem en menys de 24 hores laborables per acabar de concretar el dia i l'hora."
-          id="form-title"
-        />
+        <SectionHeader eyebrow={p.form.eyebrow} title={p.form.title} lead={p.form.lead} id="form-title" />
         <ul class="booking__trust" role="list">
-          <li><Icon name="clock" size={18} /> Resposta en menys de 24 h</li>
-          <li><Icon name="shield" size={18} /> Les teves dades només per a aquesta sol·licitud</li>
-          <li><Icon name="calendar" size={18} /> Tu tries el dia i l'hora</li>
+          {p.form.trust.map((text, i) => <li><Icon name={TRUST_ICONS[i]} size={18} /> {text}</li>)}
         </ul>
       </div>
       <div class="booking__form">
@@ -88,29 +75,21 @@ const VISIT = [
   <!-- Després de la sol·licitud -->
   <section class="section-tight" aria-labelledby="despres-title">
     <div class="container">
-      <SectionHeader eyebrow="Després d'enviar-la" title="Què passa <em>a continuació.</em>" id="despres-title" />
-      <FeatureGrid
-        columns={3}
-        numbered
-        items={[
-          { title: 'Et truquem', text: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit sed do eiusmod tempor.' },
-          { title: 'Reps la confirmació', text: 'Ut enim ad minim veniam, quis nostrud exercitation: dia, hora i què portar.' },
-          { title: 'Vens a la valoració', text: 'Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore.' },
-        ]}
-      />
+      <SectionHeader eyebrow={p.after.eyebrow} title={p.after.title} id="despres-title" />
+      <FeatureGrid columns={3} numbered items={p.after.items} />
     </div>
   </section>
 
-  <Faq faqs={faqs} title="Dubtes sobre la reserva" group="faq-reserva" />
+  <Faq faqs={faqs} title={p.faqTitle} group="faq-reserva" />
 
   <!-- Vies alternatives -->
   <section class="section-tight" aria-labelledby="alt-title">
     <div class="container">
-      <SectionHeader eyebrow="Prefereixes parlar?" title="Altres maneres <em>de contactar.</em>" id="alt-title" />
+      <SectionHeader eyebrow={p.alt.eyebrow} title={p.alt.title} id="alt-title" />
       <ul class="alt" role="list">
-        <li><a href={telHref} class="alt__card"><Icon name="phone" size={22} /><span><strong>Truca'ns</strong>{SITE.contact.phoneDisplay}</span></a></li>
-        <li><a href={whatsappHref} rel="noopener" target="_blank" class="alt__card"><Icon name="whatsapp" size={22} /><span><strong>WhatsApp</strong>Resposta ràpida</span></a></li>
-        <li><a href={mailHref} class="alt__card"><Icon name="mail" size={22} /><span><strong>Correu</strong>{SITE.contact.email}</span></a></li>
+        <li><a href={telHref} class="alt__card"><Icon name="phone" size={22} /><span><strong>{p.alt.call}</strong>{SITE.contact.phoneDisplay}</span></a></li>
+        <li><a href={whatsappHref} rel="noopener" target="_blank" class="alt__card"><Icon name="whatsapp" size={22} /><span><strong>{t.common.whatsapp}</strong>{p.alt.whatsappValue}</span></a></li>
+        <li><a href={mailHref} class="alt__card"><Icon name="mail" size={22} /><span><strong>{p.alt.email}</strong>{SITE.contact.email}</span></a></li>
       </ul>
     </div>
   </section>

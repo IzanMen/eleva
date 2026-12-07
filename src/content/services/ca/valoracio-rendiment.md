@@ -7,7 +7,7 @@ summary: Plataformes de força, salt, sprint i VO₂màx. Saber on ets abans de 
 serviceType: Valoració funcional i proves de rendiment esportiu
 order: 2
 icon: gauge
-image: ../../assets/images/assessment-screen.jpg
+image: ../../../assets/images/assessment-screen.jpg
 imageAlt: Especialista revisant amb un esportista les dades d'una prova de rendiment en pantalla
 keywords:
   primary: proves de rendiment esportiu

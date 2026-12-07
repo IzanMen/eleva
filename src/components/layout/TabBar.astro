@@ -4,17 +4,21 @@
  * La reserva sempre és a un toc del polze.
  */
 import Icon from '@/components/ui/Icon.astro';
-import { TAB_NAV, CTA_NAV, isActive } from '@/config/nav';
+import { getNav, isActive } from '@/config/nav';
+import { useI18n } from '@/i18n';
 
+const { t, locale, path: to } = useI18n(Astro);
+const nav = getNav(locale);
+const home = to('home');
 const path = Astro.url.pathname;
 ---
 
-<nav class="tabbar" aria-label="Accés ràpid">
+<nav class="tabbar" aria-label={t.header.quickAccess}>
   <ul role="list">
     {
-      TAB_NAV.map((item) => (
+      nav.tabs.map((item) => (
         <li>
-          <a href={item.href} aria-current={isActive(item.href, path) ? 'page' : undefined}>
+          <a href={item.href} aria-current={isActive(item.href, path, home) ? 'page' : undefined}>
             <Icon name={item.icon} size={22} />
             <span>{item.short}</span>
           </a>
@@ -22,9 +26,9 @@ const path = Astro.url.pathname;
       ))
     }
     <li>
-      <a href={CTA_NAV.href} class="tabbar__cta" aria-current={isActive(CTA_NAV.href, path) ? 'page' : undefined}>
+      <a href={nav.cta.href} class="tabbar__cta" aria-current={isActive(nav.cta.href, path, home) ? 'page' : undefined}>
         <Icon name="calendar" size={22} />
-        <span>Reserva</span>
+        <span>{t.nav.tabReserve}</span>
       </a>
     </li>
   </ul>
